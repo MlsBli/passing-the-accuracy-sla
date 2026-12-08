@@ -1,0 +1,69 @@
+\section{What We Measure}
+\label{sec:monitors}
+\label{sec:metrics_def}
+
+A model is trained on tasks $0,\ldots,T{-}1$ in order, and each example carries a
+label $y$ and a group $g$. After training through task $j$ we evaluate on every
+task seen so far. This gives two lower-triangular matrices. $R_{j,i}$ is the
+balanced accuracy on task $i$ (the mean recall over the classes present), and
+$F_{j,i}$ is the accuracy-parity gap on task $i$,
+$\DAP=\max_g\mathrm{BalAcc}_g-\min_g\mathrm{BalAcc}_g$. For the final results
+we also report backward transfer,
+$\mathrm{BWT}=\frac{1}{T-1}\sum_{i<T-1}(R_{T-1,i}-R_{i,i})$, and its fairness
+analog $\mathrm{F\text{-}BWT}=\frac{1}{T-1}\sum_{i<T-1}(F_{i,i}-F_{T-1,i})$.
+The second is reversed because a smaller gap is better, so negative values of
+either mean that past tasks worsened.
+
+We report two additional fairness metrics for robustness. The equalized-odds gap is
+$\DEO=\max(\Delta_{\mathrm{TPR}},\Delta_{\mathrm{FPR}})$, where
+$\Delta_{\mathrm{TPR}}=\max_g\mathrm{TPR}_g-\min_g\mathrm{TPR}_g$ and
+$\Delta_{\mathrm{FPR}}$ is defined the same way. The demographic-parity gap
+is $\DDP=\max_g P(\hat y{=}1\mid g)-\min_g P(\hat y{=}1\mid g)$. On multiclass
+Bias in Bios, $\Delta_{\mathrm{TPR}}$ and $\Delta_{\mathrm{FPR}}$ are computed
+one-vs-rest per profession and aggregated by root mean square, and $\DDP$ sums
+the per-profession gaps, so its scale differs (Appendix~\ref{app:bios}). Gaps
+only use groups with at least 100 test examples (20 on Bias in Bios), and $\DEO$
+also requires each class--group cell to meet that size.
+
+\paragraph{The two monitors.}
+An operator watches \emph{retention}, how performance on historical tasks has changed,
+ rather than average accuracy, which falls legitimately when a
+harder task arrives. After task $j$ the accuracy monitor computes the mean retention loss on past
+tasks and fires if it exceeds a tolerance $\tau$:
+\begin{equation}
+  \textstyle r_j=\frac{1}{j}\sum_{i<j}\bigl(R_{i,i}-R_{j,i}\bigr)>\tau.
+  \label{eq:monitor}
+\end{equation}
+Similarly, the disparity monitor computes the mean gap $d_j=\frac{1}{j}\sum_{i<j}F_{j,i}$
+on the same past tasks and fires if it exceeds $\gamma$. This bounds the level of
+any fairness disparity, and is commonly chosen to match the fairness SLA. We give $r_j$ and $\tau$ in
+points of balanced accuracy, use $\tau=\MonAccTol$ and $\gamma=\MonGapTol$ as illustrations, and
+report other values in Section~\ref{sec:sla}. Separately, an \emph{accuracy
+floor} is a minimum level of balanced accuracy below which a model is treated as
+not working; we use $0.5$ on Bias in Bios. Both monitors and the floor need only
+predictions on a labeled evaluation sample that records the group.
+
+\paragraph{Why the accuracy monitor can miss a group.}
+Suppose a fraction $\pi$ of every class belongs to the minority group. Then
+balanced accuracy on a task is a weighted average of the two groups' accuracies,
+$R\approx(1-\pi)\,R^{\mathrm{maj}}+\pi\,R^{\mathrm{min}}$, and the retention
+loss can be decomposed the same way:
+\begin{equation}
+  r=(1-\pi)\,r^{\mathrm{maj}}+\pi\,r^{\mathrm{min}}.
+  \label{eq:decomp}
+\end{equation}
+If the majority remains stable, the minority can lose $\tau/\pi$ before the
+monitor fires. On our synthetic benchmark $\pi=0.2$, and the approximation holds
+to within $\MonIdentityDev$ on average across every task and method. A
+$\MonAccTol$-point tolerance therefore leaves room for a $\MonMinorityAdmit$-point
+minority loss. This leads to the prediction that a model may still pass the accuracy
+ monitor while relying on a biased feature---thereby suggesting the need for a separate disparity
+ monitor.
+
+\paragraph{Why a disparity gap can read as fair when the model is broken.}
+A gap is a difference in a rate between groups. If a classifier predicts only a
+few of its classes, the true-positive rate of every other class is near zero for
+both groups, so the gap over those classes is near zero as well. That holds
+regardless of how the model treats either group. This leads to a second prediction: that
+collapsed models will report the smallest fairness gaps.
+In Sections~\ref{sec:sla} and~\ref{sec:collapse} we test each of these predictions.

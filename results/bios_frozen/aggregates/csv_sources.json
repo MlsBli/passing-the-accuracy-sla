@@ -1,0 +1,31 @@
+{
+ "command": "python3 evaluation/csv_sources.py",
+ "files": {
+  "results_ncm_full_summary.csv": {
+   "command": "cd $FROZEN_CLONE && python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py",
+   "note": "Run in the frozen-encoder clone that scripts/campaign.sh's last stage builds, then copied here."
+  },
+  "results_retune_fair_summary.csv": {
+   "command": "cd $FROZEN_CLONE && python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py",
+   "note": "Run in the frozen-encoder clone that scripts/campaign.sh's last stage builds, then copied here."
+  },
+  "results_retune_summary.csv": {
+   "command": "cd $FROZEN_CLONE && python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py",
+   "note": "Run in the frozen-encoder clone that scripts/campaign.sh's last stage builds, then copied here."
+  },
+  "results_summary.csv": {
+   "command": "cd $FROZEN_CLONE && python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py",
+   "note": "Run in the frozen-encoder clone that scripts/campaign.sh's last stage builds, then copied here."
+  },
+  "results_test_summary.csv": {
+   "command": "cd $FROZEN_CLONE && python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py",
+   "note": "Run in the frozen-encoder clone that scripts/campaign.sh's last stage builds, then copied here."
+  }
+ },
+ "generated_by": "evaluation/csv_sources.py"
+}

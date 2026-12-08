@@ -1,0 +1,38 @@
+{
+  "command": "python evaluation/bios_controls.py --study collapse128 --import ~/clea-bios-review/collapse128",
+  "git_commit": "855cd76fa640a5394433c5622506ef725bdbc9f7",
+  "git_dirty": false,
+  "python": "3.11.15",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "rule": {
+    "margin": -0.01,
+    "alpha": 0.05,
+    "precondition_balacc": 0.5,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 20261109,
+    "interval_for_rule": "t"
+  },
+  "inputs": {
+    "receipts/shard0.20261112T134150Z.json": "a0977521e158335e6470a0efa4b7ba22a03066db51db8cc64b84af4cf6bbb36b",
+    "runs/seed0/results.npz": "1406b8a8cc6ebc01ff83dfdd9d94f7925a8eb5b8a89be06da45606890c7f80d4",
+    "runs/seed0/results_groups.npy": "d583b2d57b7aabb6de16988a255e2403966603656e8e701621cf75992923d780",
+    "runs/seed0/results_proj_stats.npy": "613161c8e054b1d85c427e76486cb23c32fc673a1450b73955ab4b825dcf1307",
+    "runs/seed0/results_retune.npz": "510030c9704140ffddf129c4c02a0c90ede6caa12245eca6e9f733bb02b83961",
+    "runs/seed0/results_test.npz": "6bd930c03463fd91f9aacabfe7f89ce94201a737ab21b3eba234b37be6ee3d5e",
+    "runs/seed1/results.npz": "1fc7087ea3ee61fa2f3af3dbc968bfe96450684bf40546deba55e4e34ebf2173",
+    "runs/seed1/results_groups.npy": "b17bbec83bfa771c94fd387007bb1d279195f0a0e58cb09e3857121285069ac1",
+    "runs/seed1/results_proj_stats.npy": "5d9c00c8be474d732c2b710f20ca7f1b5ea761b04b4cd344f632b55916d6931b",
+    "runs/seed1/results_retune.npz": "d83871f4fa5175c916b1caf983490a535b4ff124d729ad1ad10de1c2324e1cf6",
+    "runs/seed1/results_test.npz": "6292f1875857fe649794d4da426b07d1e36167039af15027fa036f02733ed449",
+    "runs/seed2/results.npz": "ea3f9bb1ccbdb8a9b97888a83f3a482f5c045c991714294ed15624540c9a0b9b",
+    "runs/seed2/results_groups.npy": "a5d4109957603a37a15af5c7b878ffb7e5b893d70e8ac1c8f57248678b8a948e",
+    "runs/seed2/results_proj_stats.npy": "287ab0b5334c4a85c669205f4c0669d1436f28b5a3660d55fb4c9d37f465f9f3",
+    "runs/seed2/results_retune.npz": "bcbd364c3bd27915ed1bd2b9b2bb73ff536b5a171414ad607549f9d8ebf91fbb",
+    "runs/seed2/results_test.npz": "2e69cc76c6b6d9ee76d5e99697f99a98ff215bf745ba427380c5467be48410ae"
+  },
+  "outputs": {
+    "per_seed.csv": "fa553cb2af90721b17ddbb5d7d5cb446d40d1b224c82140fa39d164e99c47427",
+    "outcomes.csv": "8ace2cc4c9acaa80e5d05cf8b33dc51aaf9d76b5497aa178d2c466000db58fa1"
+  }
+}

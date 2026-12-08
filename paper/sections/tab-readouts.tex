@@ -1,0 +1,66 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Where the collapsed-head numbers come from.} Mean~$\pm$~sd over
+\NSeedsBiosW{} seeds. Left: the deployed head on the full test set. Right: the test-time
+repair of Section~\ref{sec:collapse}, which refits a linear head on $B$ labeled examples
+from half of the test stream and scores it on the other half; $B=0$ is the deployed head
+scored on that half. $\circ$: a collapsed head (deployed BalAcc below $0.30$), whose small
+gap is an artifact of predicting five of $25$ professions, not evidence of fairness. The
+collapsed heads' deployed-head gap is at most \CollapseMaxEO{} on the full test set. On the
+scoring half, refitting multiplies their $B=0$ gap by
+\BiTtbCollapsedEOFoldMin--\BiTtbCollapsedEOFoldMax, and every refit gap lies between
+\BiTtbReplayEOLo{} and \BiTtbReplayEOHi.}
+\label{tab:collapse_trace}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{Deployed head, full test set} & \multicolumn{3}{c}{Test-time repair, scoring half} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Method & BalAcc & $\Delta_{\mathrm{EO}}$ & $\Delta_{\mathrm{EO}}$, $B{=}0$ & BalAcc, $B{=}4{,}000$ & $\Delta_{\mathrm{EO}}$, $B{=}4{,}000$ \\
+\midrule
+Joint retrain $\dagger$ & \BiJointHeadBalAcc & \BiJointHeadEO & \BiJointTtbDeployedEO & \BiJointTtbReplayBalAcc & \BiJointTtbReplayEO \\
+\midrule
+Fine-tune $\circ$ & \BiFinetuneHeadBalAcc & \BiFinetuneHeadEO & \BiFinetuneTtbDeployedEO & \BiFinetuneTtbReplayBalAcc & \BiFinetuneTtbReplayEO \\
+A-GEM $\circ$ & \BiAgemHeadBalAcc & \BiAgemHeadEO & \BiAgemTtbDeployedEO & \BiAgemTtbReplayBalAcc & \BiAgemTtbReplayEO \\
+DER++ & \BiDerppHeadBalAcc & \BiDerppHeadEO & \BiDerppTtbDeployedEO & \BiDerppTtbReplayBalAcc & \BiDerppTtbReplayEO \\
+GroupDRO $\circ$ & \BiGroupdroHeadBalAcc & \BiGroupdroHeadEO & \BiGroupdroTtbDeployedEO & \BiGroupdroTtbReplayBalAcc & \BiGroupdroTtbReplayEO \\
+FaIRL-insp. & \BiFairlHeadBalAcc & \BiFairlHeadEO & \BiFairlTtbDeployedEO & \BiFairlTtbReplayBalAcc & \BiFairlTtbReplayEO \\
+FSW & \BiFswHeadBalAcc & \BiFswHeadEO & \BiFswTtbDeployedEO & \BiFswTtbReplayBalAcc & \BiFswTtbReplayEO \\
+\midrule
+FAIR-GEM $\star$ $\circ$ & \BiFairgemHeadBalAcc & \BiFairgemHeadEO & \BiFairgemTtbDeployedEO & \BiFairgemTtbReplayBalAcc & \BiFairgemTtbReplayEO \\
+Fair-DER++ $\star$ & \BiFairderppHeadBalAcc & \BiFairderppHeadEO & \BiFairderppTtbDeployedEO & \BiFairderppTtbReplayBalAcc & \BiFairderppTtbReplayEO \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Readouts fit on one shared reference set.} Mean~$\pm$~sd over
+\NSeedsBiosW{} seeds. Every method's final encoder is read out on the same held-out
+examples, so these compare encoders on equal data, unlike the memory refit of
+Table~\ref{tab:bios}. Section~\ref{sec:surrogate} quotes the logistic head's
+accuracy-parity gaps. $\circ$ marks heads that collapse when deployed.}
+\label{tab:shared_readouts}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{3}{c}{Logistic head, shared reference set} & \multicolumn{2}{c}{kNN, shared reference set} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Method & BalAcc & $\Delta_{\mathrm{AP}}$ & $\Delta_{\mathrm{EO}}$ & BalAcc & $\Delta_{\mathrm{AP}}$ \\
+\midrule
+Joint retrain $\dagger$ & \BiJointShrBalAcc & \BiJointShrAP & \BiJointShrEO & \BiJointKnnBalAcc & \BiJointKnnAP \\
+\midrule
+Fine-tune $\circ$ & \BiFinetuneShrBalAcc & \BiFinetuneShrAP & \BiFinetuneShrEO & \BiFinetuneKnnBalAcc & \BiFinetuneKnnAP \\
+A-GEM $\circ$ & \BiAgemShrBalAcc & \BiAgemShrAP & \BiAgemShrEO & \BiAgemKnnBalAcc & \BiAgemKnnAP \\
+DER++ & \BiDerppShrBalAcc & \BiDerppShrAP & \BiDerppShrEO & \BiDerppKnnBalAcc & \BiDerppKnnAP \\
+GroupDRO $\circ$ & \BiGroupdroShrBalAcc & \BiGroupdroShrAP & \BiGroupdroShrEO & \BiGroupdroKnnBalAcc & \BiGroupdroKnnAP \\
+FaIRL-insp. & \BiFairlShrBalAcc & \BiFairlShrAP & \BiFairlShrEO & \BiFairlKnnBalAcc & \BiFairlKnnAP \\
+FSW & \BiFswShrBalAcc & \BiFswShrAP & \BiFswShrEO & \BiFswKnnBalAcc & \BiFswKnnAP \\
+\midrule
+FAIR-GEM $\star$ $\circ$ & \BiFairgemShrBalAcc & \BiFairgemShrAP & \BiFairgemShrEO & \BiFairgemKnnBalAcc & \BiFairgemKnnAP \\
+Fair-DER++ $\star$ & \BiFairderppShrBalAcc & \BiFairderppShrAP & \BiFairderppShrEO & \BiFairderppKnnBalAcc & \BiFairderppKnnAP \\
+\bottomrule
+\end{tabular}
+\end{table}

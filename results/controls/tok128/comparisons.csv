@@ -1,0 +1,3 @@
+comparison,metric,n_seeds,balacc_fair_derpp,balacc_derpp,mean_diff,sd_diff,t_lo,t_hi,boot_lo,boot_hi,n_a_lower,n_a_higher,n_equal,precondition_met,outcome,balacc_fsw
+fair_derpp - derpp,EO,10,0.734181,0.727564,0.010604,0.011736,0.002208,0.018999,0.004066,0.017869,3,7,0,True,holds,
+fsw - derpp,EO,10,,0.727564,0.000081,0.016288,-0.011570,0.011732,-0.009235,0.009836,5,5,0,True,inconclusive,0.708422

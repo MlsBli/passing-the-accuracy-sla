@@ -1,0 +1,36 @@
+%% CLEA @ NeurIPS 2026 - Continual Learning for Enterprise AI Agents. 5-9 pp research. Due 4 Sep 2026 AoE.
+\documentclass{article}
+\usepackage[final,dblblindworkshop]{neurips_2026}
+\workshoptitle{Continual Learning for Enterprise AI Agents}
+
+\input{preamble}
+\usepackage{colortbl}
+\graphicspath{{figures/}}
+\input{macros}
+\input{numbers}
+\input{studies}
+
+\input{sections/title}
+\begin{document}
+\maketitle
+\input{sections/abstract}
+% Body order: the two monitoring failures come first, the mitigation second.
+% Section files live in sections/.
+\input{sections/intro}         % 1  Introduction, with Figure 1
+\input{sections/related}       % 2  Related work
+\input{sections/monitors}      % 3  What we measure, and why the accuracy monitor can miss
+\input{sections/setup}         % 4  Benchmarks, methods and training
+\input{sections/sla}           % 5  Failure 1: accuracy retained, disparity grows
+\input{sections/collapse}      % 6  Failure 2: model collapses, disparity looks small
+\input{sections/constraint}    % 7  Can a training constraint replace monitoring?
+\input{sections/discussion}    % 8  Recommendations and limitations
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+\clearpage
+\appendix
+\raggedbottom
+\input{sections/appendix}
+\clearpage
+\input{sections/checklist}
+\end{document}

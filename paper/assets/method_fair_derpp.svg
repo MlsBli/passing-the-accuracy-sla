@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="610" viewBox="0 0 520 610">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a4a4a"/>
+    </marker>
+    <style>
+      .title { font: 700 20px 'Times New Roman', serif; fill: #181818; }
+      .label { font: 14px 'Times New Roman', serif; fill: #181818; }
+      .small { font: 12px 'Times New Roman', serif; fill: #303030; }
+      .math { font: italic 13px 'Times New Roman', serif; fill: #181818; }
+      .line { fill: none; stroke: #4a4a4a; stroke-width: 1.5; marker-end: url(#arrow); }
+      .box { stroke: #4a4a4a; stroke-width: 1.4; rx: 7; }
+    </style>
+  </defs>
+  <rect x="8" y="8" width="504" height="594" rx="12" fill="#f7f7f7" stroke="#4a4a4a" stroke-width="1.8"/>
+  <text x="28" y="40" class="title">Fair-DER++</text>
+
+  <text x="142" y="72" text-anchor="middle" class="label">Current batch</text>
+  <text x="142" y="91" text-anchor="middle" class="math">(x, y, g)</text>
+  <text x="390" y="72" text-anchor="middle" class="label">Episodic memory <tspan font-style="italic">M</tspan></text>
+
+  <path d="M142 100 V119 H83 V137" class="line"/>
+  <path d="M142 100 V119 H201 V137" class="line"/>
+  <path d="M390 82 V119 H335 V137" class="line"/>
+  <path d="M390 82 V119 H447 V137" class="line"/>
+
+  <rect x="22" y="138" width="122" height="48" fill="#f1c3ad" class="box"/>
+  <text x="83" y="158" text-anchor="middle" class="label">Per-group CE</text>
+  <text x="83" y="176" text-anchor="middle" class="small">current batch only</text>
+  <rect x="154" y="138" width="94" height="48" fill="#c9dced" class="box"/>
+  <text x="201" y="167" text-anchor="middle" class="label">CE loss</text>
+  <rect x="268" y="138" width="134" height="48" fill="#dfd0ef" class="box"/>
+  <text x="335" y="158" text-anchor="middle" class="math"><tspan>&#x03B1;</tspan><tspan baseline-shift="sub" font-size="9">r</tspan><tspan baseline-shift="baseline" font-size="13"> &#x00D7; MSE</tspan></text>
+  <text x="335" y="176" text-anchor="middle" class="small">stored logits</text>
+  <rect x="410" y="138" width="88" height="48" fill="#dfd0ef" class="box"/>
+  <text x="454" y="158" text-anchor="middle" class="math"><tspan>&#x03B2;</tspan><tspan baseline-shift="sub" font-size="9">r</tspan><tspan baseline-shift="baseline" font-size="13"> &#x00D7; CE</tspan></text>
+  <text x="454" y="176" text-anchor="middle" class="small">labels</text>
+
+  <path d="M83 186 V210" class="line"/>
+  <rect x="19" y="211" width="128" height="48" fill="#fffaf0" class="box"/>
+  <text x="83" y="231" text-anchor="middle" class="math"><tspan>L</tspan><tspan baseline-shift="sub" font-size="9">worst</tspan><tspan baseline-shift="baseline" font-size="13"> &#x2212; L</tspan><tspan baseline-shift="sub" font-size="9">best</tspan></text>
+  <text x="83" y="249" text-anchor="middle" class="small">disparity surrogate</text>
+  <path d="M83 259 V277" class="line"/>
+  <rect x="30" y="278" width="106" height="42" fill="#f1c3ad" class="box"/>
+  <text x="83" y="303" text-anchor="middle" class="label">Backprop</text>
+  <text x="89" y="345" text-anchor="start" class="math"><tspan>g</tspan><tspan baseline-shift="sub" font-size="9">safe</tspan></text>
+
+  <path d="M201 186 V221 H335" class="line"/>
+  <path d="M335 186 V221" class="line"/>
+  <path d="M454 186 V221 H335" class="line"/>
+  <circle cx="335" cy="221" r="15" fill="#ffffff" stroke="#4a4a4a" stroke-width="1.4"/>
+  <text x="335" y="227" text-anchor="middle" class="title">+</text>
+  <path d="M335 236 V277" class="line"/>
+  <rect x="282" y="278" width="106" height="42" fill="#dedede" class="box"/>
+  <text x="335" y="303" text-anchor="middle" class="label">Backprop</text>
+  <text x="341" y="345" text-anchor="start" class="math"><tspan>g</tspan><tspan baseline-shift="sub" font-size="9">DER++</tspan></text>
+
+  <path d="M83 320 V365 H190" class="line"/>
+  <path d="M335 320 V365" class="line"/>
+  <rect x="20" y="380" width="160" height="54" fill="#fffaf0" class="box"/>
+  <text x="100" y="401" text-anchor="middle" class="math"><tspan>&#x03B5;</tspan><tspan baseline-shift="sub" font-size="9">t</tspan><tspan baseline-shift="baseline" font-size="13"> = min(&#x03B5;</tspan><tspan baseline-shift="sub" font-size="9">&#x03B1;</tspan><tspan baseline-shift="baseline" font-size="13">,</tspan></text>
+  <text x="100" y="420" text-anchor="middle" class="math"><tspan>&#x03B5;</tspan><tspan baseline-shift="sub" font-size="9">&#x03B2;</tspan><tspan baseline-shift="baseline" font-size="13"> &#x00D7; disparity)</tspan></text>
+  <path d="M180 407 H190" class="line"/>
+
+  <rect x="190" y="357" width="278" height="98" fill="#afc5df" class="box"/>
+  <text x="329" y="388" text-anchor="middle" class="title">Single Fairness Projection</text>
+  <text x="329" y="416" text-anchor="middle" class="small">DER++ replay remains in the loss</text>
+  <text x="329" y="442" text-anchor="middle" class="math"><tspan>&#x011D;</tspan><tspan baseline-shift="sub" font-size="9">safe</tspan><tspan baseline-shift="super" font-size="9">T</tspan><tspan baseline-shift="baseline" font-size="13"> g &#x2265; &#x03B5;</tspan><tspan baseline-shift="sub" font-size="9">t</tspan></text>
+
+  <path d="M329 455 V478" class="line"/>
+  <text x="346" y="475" class="math"><tspan>g</tspan><tspan baseline-shift="sub" font-size="9">proj</tspan></text>
+  <rect x="268" y="480" width="122" height="46" fill="#ffffff" class="box"/>
+  <text x="329" y="508" text-anchor="middle" class="label">Optimizer step</text>
+  <path d="M329 526 V548" class="line"/>
+  <rect x="252" y="550" width="154" height="38" fill="#fff7e8" stroke="#d99b20" stroke-width="1.6" rx="7"/>
+  <text x="329" y="574" text-anchor="middle" class="label">Store (x, y, g, logits)</text>
+  <text x="412" y="542" class="small">end of task</text>
+</svg>

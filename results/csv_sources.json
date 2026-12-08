@@ -1,0 +1,26 @@
+{
+ "command": "python3 evaluation/csv_sources.py",
+ "files": {
+  "audit/claim_check.csv": {
+   "command": "python evaluation/audit_results.py --expected-seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/audit_results.py"
+  },
+  "audit/mechanism_diagnostics.csv": {
+   "command": "python evaluation/audit_results.py --expected-seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/audit_results.py"
+  },
+  "audit/probe_diagnostics.csv": {
+   "command": "python evaluation/audit_results.py --expected-seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/audit_results.py"
+  },
+  "audit/table_audit.csv": {
+   "command": "python evaluation/audit_results.py --expected-seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/audit_results.py"
+  },
+  "studies/venue_studies.csv": {
+   "command": "python evaluation/venue_studies.py",
+   "maker": "evaluation/venue_studies.py"
+  }
+ },
+ "generated_by": "evaluation/csv_sources.py"
+}

@@ -1,0 +1,9 @@
+benchmark,method,source,n_seeds,safety_proj_rate,mem_proj_rate,realized_safety_rate,realized_mem_rate,realized_cos_update
+bios,fair_derpp,results/audit/mechanism_diagnostics.csv,3,0.436229,nan,0.152524,nan,0.191590
+bios,fair_gem,results/audit/mechanism_diagnostics.csv,3,0.521773,0.516464,0.124346,0.656532,0.266040
+bios,fsw,results/audit/mechanism_diagnostics.csv,3,nan,nan,nan,nan,nan
+spurious,fair_derpp,results/audit/mechanism_diagnostics.csv,10,0.768125,nan,0.316944,nan,0.268098
+spurious,fair_gem,results/audit/mechanism_diagnostics.csv,10,0.843820,0.264861,0.145000,0.758667,0.320536
+spurious,fsw,results/audit/mechanism_diagnostics.csv,10,nan,nan,nan,nan,nan
+bios,fair_gem,runs/seed*/results_proj_stats.npy,10,0.511515,,,,
+bios,fair_derpp,runs/seed*/results_proj_stats.npy,10,0.430328,,,,

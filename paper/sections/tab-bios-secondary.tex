@@ -1,0 +1,28 @@
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Bias in Bios secondary metrics; mean~$\pm$~sd over \NSeedsBiosW{} seeds.
+$\Delta_{\mathrm{TPR,mem}}$: per-profession TPR gap on the memory-refit head;
+NCM: nearest-class-mean encoder accuracy using shared training examples;
+$\Delta_{\mathrm{AP,mem}}$: accuracy-parity gap on the memory-refit head. These
+fairness gaps are on a similar
+scale across methods on this benchmark ($\approx 0.04\pm0.01$);
+the differentiated fairness effects appear on Spurious Shift, where fairness
+pressure is isolated by construction. Gender-leakage probes ship with the code
+artifact.}
+\label{tab:bios_secondary}
+\begin{tabular}{lccc}
+\toprule
+Method & $\Delta_{\mathrm{TPR,mem}}\downarrow$ & NCM$\uparrow$ & $\Delta_{\mathrm{AP,mem}}\downarrow$ \\
+\midrule
+Joint retrain $\dagger$ & \BiJointMemTPR & \BiJointNCM & \BiJointMemAP \\
+Fine-tune  & \BiFinetuneMemTPR & \BiFinetuneNCM & \BiFinetuneMemAP \\
+A-GEM      & \BiAgemMemTPR & \BiAgemNCM & \BiAgemMemAP \\
+DER++      & \BiDerppMemTPR & \BiDerppNCM & \BiDerppMemAP \\
+GroupDRO   & \BiGroupdroMemTPR & \BiGroupdroNCM & \BiGroupdroMemAP \\
+FaIRL-insp. & \BiFairlMemTPR & \BiFairlNCM & \BiFairlMemAP \\
+FSW        & \BiFswMemTPR & \BiFswNCM & \BiFswMemAP \\
+FAIR-GEM $\star$   & \BiFairgemMemTPR & \BiFairgemNCM & \BiFairgemMemAP \\
+Fair-DER++ $\star$ & \BiFairderppMemTPR & \BiFairderppNCM & \BiFairderppMemAP \\
+\bottomrule
+\end{tabular}
+\end{table}

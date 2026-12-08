@@ -1,0 +1,14 @@
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\linewidth]{spurious_tradeoff_strength.pdf}
+  \caption{\textbf{Within-method fairness-control sweeps on Spurious Shift.}
+  Each point is a \NSeedsSpuriousW{}-seed mean after multiplying the validation-selected
+  control parameter(s) by $k$: both dynamic-margin parameters for FAIR-GEM and
+  Fair-DER++, and the weight-adjustment coefficient for FSW. Marker size grows
+  with $k$; the black ring marks the selected $k=1$ configuration. For the
+  projection methods, $k=0$ retains the zero-margin non-increase constraint and
+  is not the corresponding backbone. This is an independent rerun with paired
+  seeds within the sweep, so its $k=1$ points need not exactly duplicate
+  Table~\ref{tab:spurious}. Whiskers show $\pm1$ sample SD.}
+  \label{fig:tradeoff}
+\end{figure}

@@ -1,0 +1,43 @@
+\section{Failure 1: Accuracy Is Retained While Disparity Grows}
+\label{sec:sla}
+
+We run both monitors on the Spurious Shift results, seed by seed
+(Figure~\ref{fig:monitor}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{spurious_monitor_simulation.pdf}
+  \caption{\textbf{The two monitors on Spurious Shift.} (a)~Mean retention loss
+  on past tasks after each task, the quantity the accuracy monitor compares with
+  its tolerance. (b)~Mean accuracy-parity gap on the same past tasks. Lines are
+  means over \NSeedsSpuriousW{} seeds, bands $\pm1$~SD, and dashed lines the
+  alarm thresholds ($\tau=\MonAccTol$ points, $\gamma=\MonGapTol$).}
+  \label{fig:monitor}
+\end{figure}
+
+DER++ has the highest final accuracy of any continual learner
+(Table~\ref{tab:spurious}), and its accuracy monitor is silent on all
+$\MonSeeds$ seeds. However, its disparity monitor fires on all $\MonSeeds$ after, on average,
+task~$\MonDerppGapTask$. This means an operator holding DER++ to a
+$\MonAccTol$-point retention SLA would have seen a clean dashboard throughout,
+even though the minority group's accuracy on past tasks was falling.
+
+Investigating these tasks further, we find that minority-group degradation was in fact responsible
+for the decrease in fairness.
+For example, DER++ learns task~2 before the shortcut reaches full strength and achieves a gap of $\MonExGapLearned$. 
+By the end of the sequence the
+task has lost $\MonExAccDrop$ points of accuracy overall but $\MonExWorstDrop$
+for the minority group, and its gap has grown to $\MonExGapFinal$. This supports our
+first prediction (based on Equation~\ref{eq:decomp}) whereby a large loss for a minority group
+goes undetected due to maintained performance on the majority.
+
+The disagreement depends on the tolerance only within limits. At
+$\MonAccTolTight$ points the accuracy monitor fires for every method on every
+seed; at $\MonAccTolMid$ points it also fires for DER++, but at task~3, reporting
+the swap's forgetting rather than the disparity. Joint retraining, the most
+accurate method, passes even that tolerance on all $\MonJointAccSilentMid$ seeds
+while its disparity monitor fires on all $\MonJointGapFired$
+(Appendix~\ref{app:alarm_grid}). The problem therefore lies in what a retention
+monitor measures, not in any one continual-learning method.
+Section~\ref{sec:collapse} shows the reverse failure, in which the disparity
+monitor is the one that misleads.

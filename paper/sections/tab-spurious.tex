@@ -1,0 +1,28 @@
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Final Spurious Shift results averaged across all tasks; mean~$\pm$~sd
+over \NSeedsSpuriousW{} seeds. F-BWT is computed from AP. $\dagger$: full-data joint-training
+reference; $\star$: our methods; bold: best continual learner per column.
+GroupDRO's small gaps come with collapsed accuracy, and because it resets per
+task its BWT does not measure retention.}
+\label{tab:spurious}
+\begin{tabular}{lcccccc}
+\toprule
+Method & BalAcc $\uparrow$ & Acc-BWT $\uparrow$ & $\DAP\downarrow$ & $\DEO\downarrow$ & F-BWT$_{\rm AP}\uparrow$ & Worst-grp $\uparrow$ \\
+\midrule
+Joint retrain $\dagger$ & \SpJointBalAcc & \SpJointAccBWT & \SpJointAP & \SpJointEO & \SpJointFBWT & \SpJointWorst \\
+\midrule
+Fine-tune  & \SpFinetuneBalAcc & \SpFinetuneAccBWT & \SpFinetuneAP & \SpFinetuneEO & \SpFinetuneFBWT & \SpFinetuneWorst \\
+A-GEM      & \SpAgemBalAcc & \SpAgemAccBWT & \SpAgemAP & \SpAgemEO & \SpAgemFBWT & \SpAgemWorst \\
+DER++      & \textbf{\SpDerppBalAcc} & \SpDerppAccBWT & \SpDerppAP & \SpDerppEO & \SpDerppFBWT & \SpDerppWorst \\
+GroupDRO   & \SpGroupdroBalAcc & \SpGroupdroAccBWT & \textbf{\SpGroupdroAP} & \textbf{\SpGroupdroEO} & \textbf{\SpGroupdroFBWT} & \SpGroupdroWorst \\
+FaIRL-insp. & \SpFairlBalAcc & \SpFairlAccBWT & \SpFairlAP & \SpFairlEO & \SpFairlFBWT & \SpFairlWorst \\
+FSW        & \SpFswBalAcc & \SpFswAccBWT & \SpFswAP & \SpFswEO & \SpFswFBWT & \SpFswWorst \\
+\midrule
+FAIR-GEM $\star$   & \SpFairgemBalAcc & \SpFairgemAccBWT & \SpFairgemAP & \SpFairgemEO & \SpFairgemFBWT & \SpFairgemWorst \\
+Fair-DER++ $\star$ & \SpFairderppBalAcc & \textbf{\SpFairderppAccBWT} & \SpFairderppAP & \SpFairderppEO & \SpFairderppFBWT & \textbf{\SpFairderppWorst} \\
+\bottomrule
+\end{tabular}
+\end{table}

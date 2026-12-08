@@ -1,0 +1,33 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Disparity under repeated training.}
+\citet{hashimoto2018fairness} show that repeated average-loss minimization can
+amplify disparity for a minority group over time, and \citet{jiang2023chasing}
+and \citet{ceccon2024fairness} document fairness degrading under distribution
+shift and continual updates. \citet{jacobs2021measurement} argue that
+fairness claims rest on how the underlying quantity is measured. The collapsed
+heads of Section~\ref{sec:collapse} are a concrete instance, a gap that measures
+nothing once the model stops predicting most classes.
+
+\paragraph{Runtime fairness monitoring.}
+Runtime monitors estimate fairness from a deployed system's stream of decisions
+\citep{henzinger2023monitoring, baumeister2025stream}, and fairness gaps drift
+when deployed clinical models are updated \citep{davis2025fairness}. These works
+build or validate a fairness monitor. We ask whether the accuracy monitor a team
+already runs can stand in for one, and find that a fairness monitor also misleads
+unless it is read with an accuracy floor (Appendix~\ref{app:related}).
+
+\paragraph{Continual learning and fairness-aware continual learning.}
+Methods against catastrophic forgetting regularize
+\citep{kirkpatrick2017overcoming, zenke2017continual}, replay
+\citep{rolnick2019experience, buzzega2020dark} or project gradients
+\citep{lopez2017gradient, chaudhry2019efficient, saha2021gradient}. None of them
+constrains disparity. Multi-task gradient surgery \citep{yu2020gradient,
+liu2021conflict} also edits update directions, but it reconciles objectives
+meant to be met jointly, whereas our constraint treats disparity as a margin the
+accuracy update must clear. Static methods such as GroupDRO
+\citep{sagawa2020distributionally} assume a fixed distribution. Among
+fairness-aware continual learners, FSW \citep{park2026fsw} reweights samples
+rather than constraining the update, and FaIRL \citep{roychowdhury2023sustaining}
+learns adversarially debiased representations. Appendix~\ref{app:related} discusses further work.

@@ -1,0 +1,125 @@
+{
+ "command": "python3 evaluation/csv_sources.py",
+ "files": {
+  "aggregates/results_knn_shared_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/results_ncm_full_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/results_probe_shared_fair_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/results_probe_shared_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/results_retune_fair_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/results_retune_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/results_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/results_test_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/runtime_summary.csv": {
+   "command": "python evaluation/bios/aggregate.py --all --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/bios/aggregate.py"
+  },
+  "aggregates/ttbudget_summary.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --aggregate --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "aggregates/tuning_summary.csv": {
+   "command": "python scripts/bios/tune.py --write-config",
+   "maker": "scripts/bios/tune.py",
+   "note": "The same run writes the selection into clea/bios/config.py."
+  },
+  "diagnostics/fsw_runtime_audit.csv": {
+   "command": "python evaluation/fsw_runtime_audit.py --benchmark bios",
+   "maker": "evaluation/fsw_runtime_audit.py"
+  },
+  "diagnostics/pilot_conditional.csv": {
+   "command": "",
+   "maker": null,
+   "note": "No script in this repository writes it; it entered with the release commit, dd3164a. It summarizes the conditional-surrogate tuning pilot whose per-trial record is pilot_conditional_trials.csv."
+  },
+  "diagnostics/pilot_conditional_trials.csv": {
+   "command": "python scripts/bios/pilot_eo_probe.py",
+   "maker": "scripts/bios/pilot_eo_probe.py"
+  },
+  "diagnostics/pilot_eo_probe.csv": {
+   "command": "python scripts/bios/pilot_eo_probe.py",
+   "maker": "scripts/bios/pilot_eo_probe.py"
+  },
+  "diagnostics/surrogate_alignment.csv": {
+   "command": "python evaluation/surrogate_alignment.py --code-dir clea/bios",
+   "maker": "evaluation/surrogate_alignment.py"
+  },
+  "diagnostics/surrogate_alignment_nondegenerate.csv": {
+   "command": "python evaluation/surrogate_alignment.py --code-dir clea/bios --methods joint_retrain,derpp,fairl,fsw,fair_derpp --suffix _nondegenerate",
+   "maker": "evaluation/surrogate_alignment.py",
+   "note": "That method list reproduces the tracked file byte for byte."
+  },
+  "diagnostics/token_budget_probe.csv": {
+   "command": "python evaluation/probe_token_budget.py",
+   "maker": "evaluation/probe_token_budget.py"
+  },
+  "diagnostics/truncation_summary.csv": {
+   "command": "python evaluation/measure_truncation.py",
+   "maker": "evaluation/measure_truncation.py"
+  },
+  "runs/seed0/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed1/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed2/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed3/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed4/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed5/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed6/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed7/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed8/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  },
+  "runs/seed9/ttbudget.csv": {
+   "command": "python scripts/bios/eval_ttbudget.py --seed <N>",
+   "maker": "scripts/bios/eval_ttbudget.py"
+  }
+ },
+ "generated_by": "evaluation/csv_sources.py"
+}

@@ -1,0 +1,36 @@
+# The clea package: both suites' library code (clea/spurious, clea/bios) and clea/paths.py.
+# The entry points under scripts/ and evaluation/ put the repository root on
+# sys.path themselves, so nothing needs installing to run them. requirements.txt stays the
+# pinned lock that the campaign ran under; these dependencies mirror it.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clea"
+version = "0.1.0"
+description = "Code and frozen results for a study of fairness drift in continually updated classifiers"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy~=2.4.0",
+    "scikit-learn~=1.9.0",
+    "scipy~=1.17.0",
+    "torch~=2.8.0",
+    "transformers~=5.15.0",
+    "huggingface-hub~=1.27.0",
+    "pandas~=3.0.5",
+    "pyarrow~=25.0.1",
+    "matplotlib~=3.11.1",
+    "optuna~=4.9.0",
+    "tqdm~=4.70.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["clea*"]
+
+# `uv run` treats a directory with a pyproject.toml as a project and syncs an environment
+# from it, which would replace the CUDA torch wheel the GPU and campaign venvs install by
+# hand. Unmanaged, `uv run python` keeps using the active or discovered venv as before.
+[tool.uv]
+managed = false

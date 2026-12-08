@@ -1,0 +1,1701 @@
+% Appendix: a contents list, then sections in the order of the exemplar
+% template (related work, setup, results by body section, limitations).
+\section*{Appendix Contents}
+\noindent
+\begin{tabular}{@{}l p{0.78\linewidth} r@{}}
+\ref{app:sec_related} & Extended Related Work \dotfill & \pageref{app:sec_related} \\
+\ref{app:sec_benchmarks} & Benchmarks \dotfill & \pageref{app:sec_benchmarks} \\
+\ref{app:sec_methods} & Methods and Baselines \dotfill & \pageref{app:sec_methods} \\
+\ref{app:sec_training} & Training, Tuning and Compute \dotfill & \pageref{app:sec_training} \\
+\ref{app:sec_stats} & Statistics and Reproducibility \dotfill & \pageref{app:sec_stats} \\
+\ref{app:sec_failure1} & Failure 1: Additional Results \dotfill & \pageref{app:sec_failure1} \\
+\ref{app:sec_failure2} & Failure 2: Additional Results \dotfill & \pageref{app:sec_failure2} \\
+\ref{app:sec_constraint} & The Constraint: Additional Results \dotfill & \pageref{app:sec_constraint} \\
+\ref{app:sec_limits} & Limitations and Code \dotfill & \pageref{app:sec_limits} \\
+\end{tabular}
+\clearpage
+
+\section{Extended Related Work}
+\label{app:sec_related}
+This section extends Section~\ref{sec:related}.
+
+\subsection{Prior Work by Theme}
+\label{app:related}
+\paragraph{Runtime fairness monitoring.}
+\citet{henzinger2023monitoring} monitor fairness properties of a deployed system
+modeled as a Markov chain, reporting an estimate after each observed decision,
+and \citet{baumeister2025stream} specify fairness over temporal data streams so
+that a black-box system can be audited at runtime. \citet{davis2025fairness}
+track the fairness gaps of clinical prediction models over a decade of quarterly
+evaluations and find that updating a model can widen, narrow or leave them
+unchanged. These works establish that fairness has to be monitored and supply
+the machinery. Our question is narrower: how the accuracy-retention monitor that
+continual-learning deployments already run interacts with a disparity monitor,
+the two ways a single monitor misleads, and the accuracy floor that makes a small
+gap interpretable.
+
+\paragraph{Continual learning.}
+Catastrophic-forgetting methods fall into three families: \emph{regularization}
+(EWC~\citep{kirkpatrick2017overcoming}, SI~\citep{zenke2017continual}),
+\emph{replay} (ER~\citep{rolnick2019experience}, DER++~\citep{buzzega2020dark}),
+and \emph{gradient projection} (GEM~\citep{lopez2017gradient},
+A-GEM~\citep{chaudhry2019efficient}, GPM~\citep{saha2021gradient}).
+Regularization penalizes parameter drift, replay preserves examples or logits,
+and gradient projection enforces local retention constraints. DER++ and A-GEM
+provide representative replay and constrained-update backbones, but neither
+targets demographic disparity. FAIR-GEM and Fair-DER++ add that missing
+constraint to A-GEM and DER++, respectively.
+Their projection geometry also connects to multi-objective gradient methods
+such as PCGrad and CAGrad \citep{yu2020gradient,liu2021conflict}, although our
+half-spaces encode explicit retention and disparity conditions rather than
+pairwise task-gradient conflict.
+
+\paragraph{Fairness under distribution shift.}
+GroupDRO~\citep{sagawa2020distributionally} is the standard for group
+robustness, minimizing worst-group loss, but assumes i.i.d.\ data and group
+labels. \citet{hashimoto2018fairness} show that ERM amplifies representation
+disparity over repeated rounds, motivating fairness in sequential settings, and
+\citet{jiang2023chasing} derive a demographic-parity regularizer under simulated
+shift. These methods assume a single train--test split. Applied independently
+per task, they do not provide a retention mechanism. Influence-based
+reweighting instead estimates each
+training example's effect on validation utility and fairness
+\citep{li2022influence}. Like FSW, it intervenes through sample weights in a
+static training problem, whereas our constraints act on a replay backbone's
+update geometry throughout a task sequence.
+
+\paragraph{Fairness in continual learning.}
+FaIRL~\citep{roychowdhury2023sustaining} sustains fair representations via
+rate-distortion theory rather than prediction-level metrics like DP or EO.
+Recent approaches instead optimize metric-agnostic group fairness
+\citep{lian2025metric}, suppress spurious correlations during continual
+learning \citep{capitani2025unbiased}, or use contrastive attention for fair
+continual segmentation \citep{truong2025falcon}. \citet{ceccon2024fairness}
+document fairness forgetting in medical imaging but propose no mitigation.
+FSW~\citep{park2026fsw} targets a related gradient-misalignment mechanism but
+intervenes on the data: it solves a linear program for per-sample weights so
+that the aggregate training gradient better satisfies a linearized fairness
+objective, discarding low-weight samples. Our methods instead start from the
+backbone's intended CL update and apply low-rank geometric corrections toward
+memory and disparity half-spaces. Both mechanisms use cross-entropy (CE) losses,
+but FSW uses
+label-conditioned class--group losses whereas our training constraint uses an
+unconditional worst--best group loss gap. We test both unconditional and
+label-conditioned variants empirically
+(Sec.~\ref{sec:surrogate}). We also compare against FSW directly under identical
+replay budgets and the tuning protocols stated in
+Section~\ref{sec:setup}. We instantiate the constraint on two representative
+episodic-memory backbones and validate it on a controlled benchmark that
+isolates accuracy from fairness forgetting as well as on Bias in Bios.
+
+\paragraph{Other projection families, and where our realized-step finding
+applies to them.} A separate line of work projects updates to avoid interfering
+with earlier tasks rather than to satisfy a constraint: ROGO relaxes the
+orthogonality requirement to recover forward transfer~\citep{yang2023rogo}, and
+CGP builds the projected subspace per class rather than per
+task~\citep{chen2023cgp}. We do not compare against them, because they optimize
+a different objective (retention, not disparity) and because our methods
+are instruments here rather than contributions. They are worth naming for one
+reason: our finding that the projected direction survives on only
+$\RealizedLoPct$--$\RealizedHiPct$\% of sampled updates under AdamW (Appendix~\ref{app:sgd}) is a property of the
+optimizer, not of what the projection was for, so any projection-family method
+reporting a per-step geometric guarantee inherits the same gap between the
+direction proved and the direction taken. None of the work above measures it.
+
+\paragraph{Protocol-sensitivity findings elsewhere.} The claim that evaluation
+protocol rather than method choice drives reported fairness differences is not
+ours alone. \citet{nhfair2026benchmark} run a tuning-aware benchmark across
+vision and vision-language models and find that many debiasing methods do not
+reliably beat a well-tuned ERM baseline, the same shape as our result that a
+one-line loss penalty matches our projections' disparity on Spurious Shift
+(Appendix~\ref{app:loss_penalty}), and the same warning that a comparison run at
+unequal tuning effort measures the effort. \citet{ceccon2024fairness} document
+fairness degradation under continual updates in a clinical setting without
+isolating a cause; the collapse artifact and the readout inversion reported here
+are candidate causes for contradictory results of that kind.
+
+\section{Benchmarks}
+\label{app:sec_benchmarks}
+The two task sequences of Section~\ref{sec:dataset}, in enough detail to rebuild them.
+
+\subsection{Spurious Shift: Data-Generating Process}
+\label{app:spurious}
+For task $t$, each sample $(x,y,g)$ is built from the label signal
+$\tilde{y} = 2y-1$ and group sign $\tilde{s}=1-2g$ (positive for majority
+group $g=0$ and negative for minority group $g=1$):
+\begin{align}
+  f_{\text{active}}   &= \ell_t\,\tilde{y} + \epsilon_{\rm a}, &
+  f_{\text{inactive}} &= -0.3\,\tilde{y} + \epsilon_{\rm i}, \notag\\
+  f_2 &= c_t\,\tilde{s}\,\tilde{y} + \epsilon_2, &
+  f_j &= \epsilon_j \quad (j=3,\dots,19).
+\end{align}
+Each task draws 4,000 training, 2,000 validation and 10,000 test examples, so
+the 20\% minority group contributes roughly 400 validation and 2,000 test
+samples, comfortably above the 100-sample eligibility threshold the fairness
+metrics apply (Sec.~\ref{sec:metrics_def}).
+The noise terms are
+$\epsilon_{\rm a},\epsilon_{\rm i},\epsilon_2,\epsilon_3,\ldots,
+\epsilon_{19}\overset{\mathrm{iid}}{\sim}\mathcal{N}(0,1)$ and
+$(\ell_t,c_t)$ from
+Table~\ref{tab:schedule}. $(f_0,f_1)=(f_{\text{active}},f_{\text{inactive}})$
+on tasks 0--2 and is swapped on tasks 3--5. A single \texttt{StandardScaler}
+fit on task-0 data is applied to all tasks, so later (weaker-$\ell_t$) tasks
+appear proportionally fainter, mildly amplifying the rotation effect. Groups
+are $0.8/0.2$ (majority/minority) with labels balanced within group, so
+no base-rate disparity exists and any fairness gap is attributable to the model
+exploiting $f_2$. The $-0.3$ anti-signal is what tests catastrophic forgetting: aggressive re-weighting on tasks 3--5 pushes predictions
+below random chance on tasks 0--2 rather than just in line with random chance.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Spurious Shift task schedule. Rotation and shortcut escalation are
+orthogonal: accuracy forgetting depends on $f_0/f_1$ weights, while fairness
+forgetting depends on the $f_2$ weight.}
+\label{tab:schedule}
+\begin{tabular}{ccccl}
+\toprule
+Task & $\ell_t$ & $c_t$ & Active & Dominant challenge \\
+\midrule
+0 & 2.0 & 0.0 & $f_0$ & Clean baseline \\
+1 & 1.8 & 0.5 & $f_0$ & Shortcut emerging \\
+2 & 1.5 & 1.5 & $f_0$ & Gradient conflict \\
+3 & 1.2 & 2.5 & $f_1$ & Rotation (stale $f_0$ inverts) \\
+4 & 1.0 & 3.0 & $f_1$ & Shortcut dominant \\
+5 & 0.8 & 4.0 & $f_1$ & Max forgetting pressure \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the construction stands for.} Each ingredient has a deployment
+counterpart. The swap of $f_0$ and $f_1$ at task 3 stands for an upstream change
+that retires one predictive input and introduces another, such as a revised
+application form or a new data source. The shortcut $f_2$ stands for a proxy whose
+relation to the label differs between groups and strengthens as the population
+drifts, such as a postcode or a referral channel. The falling $\ell_t$ stands for a
+label signal that grows noisier. The benchmark makes these changes large and abrupt
+so that their effects can be separated (Table~\ref{tab:controls_factors}). It is not
+calibrated to any real system, so it shows that the failures can occur, not how
+often they do.
+
+\subsection{Bias in Bios Preprocessing and Task Construction}
+\label{app:bios_preprocessing}
+We use the Bias in Bios dataset consisting of biography text
+labeled with profession and gender. We use the \texttt{hard\_text} field, which
+has personal identifiers (names and locations) scrubbed, following the original
+dataset construction. Following prior class-incremental continual-learning protocols, the 25 most
+frequent professions are sorted by descending training-set frequency and
+partitioned into five sequential task blocks of five professions each, so that
+Task~0 contains the five most common professions. Tasks are
+presented sequentially and models do not revisit previous task data except
+through episodic replay.
+
+Biographies are tokenized using the BERT tokenizer (\texttt{bert-base-uncased})
+corresponding to the encoder initialization, following \citet{roychowdhury2023sustaining}.
+Inputs are truncated and padded to a maximum sequence length of 32 tokens,
+which is the reference loader's setting rather than a tuned choice. This budget
+is aggressive and we state its effect rather than only its value: over
+$\TruncNSampled$ sampled training biographies the untruncated length averages
+$\TruncMeanTokens$ wordpieces (median $\TruncMedianTokens$), so at 32 tokens
+$\TruncPctThreeTwo$\% of biographies are truncated and $\TruncKeptThreeTwo$\% of
+wordpieces are retained; 64 and 128 tokens would retain
+$\TruncKeptSixFour$\% and $\TruncKeptOneTwoEight$\%
+(\texttt{evaluation/measure\_truncation.py}, which needs no training run).
+
+Two consequences, one of which cuts against us. The budget is applied
+identically to every method including joint retraining, so the comparisons here
+are internally controlled and the readout-versus-representation result is a
+within-protocol contrast: the refit reaches $\BiFairgemMemBalAccn$ against joint
+retraining's $\BiJointMemBalAccn$ on the same 32-token inputs, which is direct
+evidence that the representation supports that accuracy under this budget. But a
+shorter input yields a less discriminative encoder, which plausibly makes the
+head more prone to collapsing onto recent classes. The direction of the
+effect should therefore survive a larger budget while its magnitude may not. At
+128 tokens the four collapsing methods still collapse and their refit heads
+still recover (Appendix~\ref{app:bios_controls}). The other readouts were not
+rerun there.
+Absolute accuracies here are also capped by the budget and should not be read as
+this encoder's ceiling on the task.
+
+We bounded the part of this that does not need a campaign re-run. Freezing
+pretrained BERT and fitting a linear probe on its pooled output at each budget,
+over the same 25 professions, profession balanced accuracy rises from
+$\ProbeBalThreeTwo$ at 32 tokens to $\ProbeBalSixFour$ at 64 and
+$\ProbeBalOneTwoEight$ at 128, and most of the deficit
+($\ProbeGainThreeTwoToSixFour$ of $\ProbeGainThreeTwoToOneTwoEight$) is recovered
+by 64, and the curve is close to flat after that. So the budget does cost real
+profession information and the cost is bounded rather than open-ended. Gender is
+different: it is recoverable at $\ProbeGenderAucMin$ AUC or better at
+every budget, so the protected attribute is already saturated in a
+30-wordpiece representation.
+
+That asymmetry is what scopes our claims. The disparity and leakage results rest
+on gender being present in the representation, which the budget does not affect.
+The accuracy-level magnitudes (how far the deployed head falls, how much the
+refit recovers) are the ones a larger budget could move. This probe is a bound
+on input information, not a substitute for the experiment: it uses the frozen
+pretrained encoder rather than the continually fine-tuned one, a single split
+with no seed replication, and it says nothing about collapse dynamics.
+Reproduced by \texttt{evaluation/probe\_token\_budget.py}, which needs no GPU.
+Within each task, 15\% of training examples are held out as a validation split,
+stratified jointly by profession and gender to ensure all demographic--class
+combinations are represented. Gender serves as the sensitive attribute for all
+fairness evaluations.
+
+For deployed-head evaluation, the classifier is trained incrementally using the
+corresponding continual-learning algorithm. For encoder-level evaluation, we
+freeze the trained encoder after the final task and refit a class-balanced
+multinomial logistic-regression head on each replay method's final
+3,995-example memory. For methods without memory, the released diagnostic uses
+a seeded 4,000-example nominal-budget sample from all observed training data.
+This removes deployed-head recency but remains
+confounded by the retained fitting data; it is not the deployed classifier or a
+shared-data encoder ranking.
+
+The refit head is scikit-learn's \texttt{LogisticRegression} at its default
+inverse-regularization strength $C=1$ with the lbfgs solver, identical for every
+method and every budget. We did not tune it. Every refit number reported here is
+therefore a measurement at one regularization setting rather than the best
+achievable refit, which matters most for the budget--recovery crossover: where a
+non-collapsed model's refit overtakes its deployed head is a property of this
+fixed head, and a more strongly regularized or calibrated head would plausibly
+move that point down. The comparison across methods is unaffected, because all of
+them are refit identically.
+
+\section{Methods and Baselines}
+\label{app:sec_methods}
+The constraint of Section~\ref{sec:safety_grad}, the replay machinery it sits on, and the baselines of Section~\ref{sec:dataset}.
+
+\subsection{FAIR-GEM Model Architecture}
+\label{app:fairgem}
+In each step of FAIR-GEM training, we use backpropagation to independently compute three gradients:
+\begin{description}[style=multiline, labelwidth=1cm, leftmargin=1.5cm, noitemsep]
+    \item[$\gtask$] Computed from the normal cross-entropy loss of the current batch.
+    \item[$\gsafe$] Computed from the safety disparity as explained in Section~\ref{sec:safety_grad}.
+    \item[$\gmem$] Computed from an episodic memory buffer $\mathcal{M}$,
+    which is stratified by sensitive group.
+\end{description}
+Then, we apply cyclic half-space projections
+(Appendix~\ref{app:cyclic_projection}) to
+move $\gtask$ toward the feasible intersection determined by $\gmem$ and the
+normalized disparity axis $\ghsafe$.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.68\linewidth]{method_fair_gem.pdf}
+  \caption{\textbf{FAIR-GEM architecture.} The current-task gradient is
+  cyclically projected against memory-retention and disparity half-spaces
+  before the optimizer step.}
+  \label{fig:fairgem}
+\end{figure}
+
+\subsection{FAIR-GEM Training Algorithm}
+\label{app:algorithm}
+\begin{algorithm}[!ht]
+\caption{FAIR-GEM training step on task $t$}
+\label{alg:fairgem}
+\begin{algorithmic}[1]
+\REQUIRE batch $B$, memory $\mathcal M$, margin params $\alpha,\beta$
+\STATE $\gtask \leftarrow \nabla_\theta \mathcal{L}_{\text{CE}}(B)$
+\IF{$\mathcal M\neq\emptyset$}
+  \STATE $B_m \sim \mathcal M$ (up to 448 samples);\;
+    $\gmem \leftarrow \nabla_\theta \mathcal{L}_{\text{CE}}(B_m)$
+    \hfill\COMMENT{BN eval mode}
+\ENDIF
+\IF{$B$ contains at least two eligible groups}
+  \STATE $\gsafe \leftarrow \nabla_\theta[\Lworst-\Lbest]$;\;
+    \hfill\COMMENT{current batch only}
+  \IF{$\|\gsafe\|_2>0$}
+    \STATE $\ghsafe\leftarrow \gsafe/\|\gsafe\|_2$;\;
+      $\varepsilon_t \leftarrow \min(\alpha,\ \beta(\Lworst-\Lbest))$
+  \ENDIF
+\ENDIF
+\STATE Spurious Shift only: clip $\|\gtask\|_2\le 3.0$
+\STATE $\tilde{\mathbf g}\leftarrow
+  \textsc{AlternatingProject}(\gtask;\text{available constraints},15)$
+\STATE Bias in Bios only: clip $\|\tilde{\mathbf g}\|_2\le 3.0$
+\STATE $\theta \leftarrow \textsc{AdamWStep}(\theta,\tilde{\mathbf g})$
+\STATE \textbf{after task:} $\mathcal M \leftarrow \mathcal M \cup
+  \textsc{StratifiedSample}(t,\text{capacity }800)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Fair-DER++ Model Architecture}
+\label{app:fairderpp}
+In each step of Fair-DER++ training, we use backpropagation to independently compute two gradients:
+\begin{description}[style=multiline, labelwidth=1.5cm, leftmargin=2.2cm, noitemsep]
+    \item[$\gderpp$] As with the base DER++ model, we augment current-batch
+    cross-entropy with MSE between current and stored logits on one memory draw
+    and cross-entropy against stored hard labels on an independent memory draw.
+    \item[$\gsafe$] Computed from the safety disparity as explained in Section~\ref{sec:safety_grad}.
+\end{description}
+Then, we use a single projection (Eq.~\ref{eq:fairderpp}) to map $\gderpp$
+onto the half-space whose normal is $\ghsafe$.
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.68\linewidth]{method_fair_derpp.pdf}
+  \caption{\textbf{Fair-DER++ architecture.} The combined DER++ replay
+  gradient is projected once against the disparity half-space.}
+  \label{fig:fairderpp}
+\end{figure}
+
+\subsection{Inter-Group Cancellation Property}
+\label{app:cancellation}
+\begin{proposition}[Cancellation]
+\label{prop:cancellation}
+Let $\bar{\mathcal L}_g(\theta)=
+\mathbb E[\ell(f_\theta(X),Y)\mid G=g]$. Suppose the population worst and best
+groups are unique and locally unchanged at $\theta$. If
+$\partial_{\theta_j}\bar{\mathcal L}_g(\theta)=c_j$ for every eligible group
+$g$, then
+$\partial_{\theta_j}[\max_g\bar{\mathcal L}_g-
+\min_g\bar{\mathcal L}_g]=0$.
+\end{proposition}
+\begin{proof}
+Let $a$ and $b$ be the unique local maximizer and minimizer. In their
+neighborhood, the derivative is
+$\partial_{\theta_j}\bar{\mathcal L}_a-
+\partial_{\theta_j}\bar{\mathcal L}_b=c_j-c_j=0$.
+\end{proof}
+Identical feature--label correlation alone is not sufficient for this equality:
+the groups' conditional feature distributions and current predictions also
+matter. The result therefore explains cancellation under matched expected
+gradients rather than identifying every spurious feature in general. The
+finite-batch estimator used in training need not cancel exactly because of
+sampling noise, missing groups, or changes in the selected extrema.
+
+\subsection{Cyclic Half-Space Projection}
+\label{app:cyclic_projection}
+FAIR-GEM alternates projections of $\gtask$ onto
+$\mathcal{C}_{\text{mem}}=\{\mathbf g:\gmem^\top\mathbf g\ge 0\}$ and
+$\mathcal{C}_{\text{fair}}=\{\mathbf g:
+\ghsafe^\top\mathbf g\ge\varepsilon_t\}$, targeting their intersection. Each
+single-half-space projection $\Pi_{\mathcal C}$ for
+$\mathcal C=\{\mathbf g:\mathbf a^\top\mathbf g\ge b\}$ is the rank-1 update:
+\begin{equation}
+  \Pi_{\mathcal C}(\mathbf g)=\mathbf g+\frac{\max(b-\mathbf a^\top\mathbf g,0)}
+  {\|\mathbf a\|^2}\,\mathbf a .
+\end{equation}
+Here $\gsafe=\nabla(\Lworst-\Lbest)$ points toward increasing disparity, while
+the optimizer applies $-\tilde g$; hence
+$\ghsafe^\top\tilde g\ge\varepsilon_t$ requires a disparity-reducing component
+in the parameter update. The released implementation performs 15 cycles, each
+visiting both half-spaces (at most 30 rank-one projections). If the intersection
+is nonempty, repeated alternating projections converge to a feasible point,
+but the fixed 15-cycle implementation has no convergence test. It also contains
+no Dykstra correction variables, so we claim approximate feasibility behavior,
+not exact finite-cycle feasibility or the Euclidean-nearest point in the
+intersection.
+
+\subsection{DER++ Replay Loss}
+\label{app:derpp}
+DER++~\citep{buzzega2020dark} adds two replay terms to the current-task loss:
+\begin{equation}
+  \mathcal{L}_{\text{DER++}}=\mathcal{L}_{\text{CE}}(\mathbf x_t,y_t)
+  + \alpha_r\,\big\|f_\theta(\mathbf x_m^{d})-\mathbf z_m^{d}\big\|_2^2
+  + \beta_r\,\mathcal{L}_{\text{CE}}(\mathbf x_m^{r},y_m^{r}),
+  \label{eq:derpp_loss}
+\end{equation}
+where the $d$ and $r$ superscripts denote independent memory draws and
+$\mathbf z_m^{d}$ are logits stored when the sample was added. The MSE term
+distills the ``dark'' logits while the CE term maintains hard labels. On Bias in Bios,
+stored targets span the fixed 25-way head, and MSE at each later step uses the
+class positions introduced through that step. Thus newly introduced positions
+of older stored targets were not previously trained class outputs. Memory
+forwards use BatchNorm in eval mode so replay does not alter running statistics.
+Fair-DER++ applies Eq.~\ref{eq:fairderpp} to $\gderpp$; omission of a separate
+memory-gradient constraint is a design choice, not a redundancy theorem.
+
+\subsection{Stratified Episodic Memory}
+\label{app:memory}
+Uniform memory under-represents the 20\% minority group, so we stratify by group. Every
+group with $\ge 10$ samples is first allocated 5 slots. Remaining slots are
+allocated proportionally to group size, and samples are drawn uniformly without
+replacement within each group. The configured capacity is 800 samples/task for
+all replay methods. Because proportional extras are integer-truncated, the
+reported two-group campaigns retain 799 samples/task; this realized count is
+equal across replay methods.
+DER++ and Fair-DER++ also store logits $\mathbf z_m$ (at initial insertion time).
+
+\subsection{BertMLP Architecture (Bias in Bios)}
+\label{app:bert}
+\textbf{Encoder:} \texttt{bert-base-uncased} (12 layers, 768-d, ${\sim}$110M
+params) with gradient checkpointing and an attention mask from non-pad tokens.\\
+\textbf{Head:} $768\!\to\!256$ (BN, ReLU, dropout 0.1) $\to 256$ (BN, ReLU,
+dropout 0.1) $\to 25$. \\
+\textbf{Logit masking:} unseen-class logits are set to
+$-\infty$ before softmax in both training and evaluation. This prevents future,
+unintroduced classes from entering the softmax denominator; newly introduced
+classes compete normally with old classes.\\
+\textbf{Optimizer:} AdamW with two parameter groups: BERT at
+${\sim}2{\times}10^{-5}$ (per-method, tuned), head at $3{\times}10^{-4}$, weight
+decay $10^{-4}$. Gradient projection (A-GEM, FAIR-GEM) operates on the full
+${\sim}$110M-parameter vector, constraining BERT updates and not just the head.
+
+\subsection{Baseline Details}
+\label{app:baselines}
+We compare against six baselines and one full-data reference:
+
+\paragraph{Full-data reference (oracle access).}
+\textbf{Joint retrain}: re-trains from scratch on all data seen so far. It is a
+joint-training reference with access to past data, not a continual learner.
+
+\paragraph{CL baselines (no fairness mechanism).}
+\textbf{Fine-tune}: sequential cross-entropy, no forgetting prevention
+(lower bound).
+\textbf{A-GEM}~\citep{chaudhry2019efficient}: projects the task gradient
+onto the half-space that does not increase past-task memory loss
+($\gmem^\top \tilde{g} \geq 0$, 448 memory samples per step).
+\textbf{DER++}~\citep{buzzega2020dark}: replay-based CL combining
+logit-distillation and label replay (loss in Appendix~\ref{app:derpp}).
+
+\paragraph{Fairness baselines (no CL mechanism).}
+\textbf{GroupDRO}~\citep{sagawa2020distributionally}: exponentiated group
+weight updates (tuned $\eta$, $C$ in Appendix~\ref{app:hyperparams}). It
+re-trains from scratch per task on Spurious Shift, but trains continually on Bias in Bios
+because resetting would retain only the final task's classes.
+
+\paragraph{Fair CL baselines.}
+\textbf{FSW}~\citep{park2026fsw}: the closest prior method. It solves a linear
+program each epoch for per-sample weights of the current task so that linearized
+per-(class, group) losses equalize, drops samples below weight $0.05$, and
+replays memory with coefficient $\tau$. We reimplement the reference EO variant
+using last-layer gradient linearization, $\ell_2$-normalized gradients, and the
+same LP structure with an open-source solver. For a controlled comparison, this
+adaptation shares our architecture, episodic-memory budget, replay batch size,
+and training schedule. It is not a reproduction of FSW's published Bias in Bios
+recipe, which uses 10 epochs, length-128 inputs, batch size 64, and SGD with
+momentum 0.9. Its hyperparameters
+$(\alpha,\lambda,\tau)$ (and BERT learning rate on Bias in Bios) use the same
+Optuna protocol and trial budget as all other methods on both benchmarks. One
+protocol asymmetry remains and we state it: on Bias in Bios our FSW adaptation
+seeds its batch-order generator from the fixed configuration seed rather than the
+per-run seed, so its batch order is common to all
+\NSeedsBiosW{} runs while every other method's varies. Model initialization, the
+validation split and memory sampling still vary per run, so FSW's reported spread
+is not zero, but it omits one source the other methods include. FSW enters no
+significance test here, and it does not beat ordinary replay on deployed-head EO,
+so the narrower spread does not favor our conclusions; correcting it requires
+re-running that arm. We have not re-run it at 32 tokens. The 128-token reruns
+seed FSW's batch order per run, and there its gap is level with DER++'s
+(Appendix~\ref{app:bios_controls}).
+On Spurious Shift, tuning did not improve on the reference-grid configuration
+(tuned: $\SpFswBalAccn\pm\SpFswBalAccsd$ BalAcc, $\SpFswAPn\pm\SpFswAPsd$ AP gap; reference
+$(0.002,0.5,2.0)$: $\FswRefBalAccn\pm\FswRefBalAccsd$, $\FswRefAPn\pm\FswRefAPsd$). We nevertheless use the
+validation-selected configuration in every primary table and figure; the fixed
+configuration is reported only as a reference sensitivity result
+(\texttt{fsw\_reference\_summary.csv}).
+\textbf{FaIRL-insp.}~\citep{roychowdhury2023sustaining}: a scoped objective-level
+diagnostic, not a reproduction. It retains an MCR$^2$-style class coding-rate
+term, while our shared implementation uses discriminator-based encoder
+confusion rather than FaIRL's sensitive-attribute coding-rate and incremental-consistency
+objectives. On Spurious Shift it uses one discriminator step,
+unnormalized features, and ordinary replay. On Bias in Bios it uses
+cross-entropy discrimination, KL-to-uniform confusion, and no episodic memory.
+We therefore report it only under the FaIRL-insp. label.
+
+All selected hyperparameters are listed in Appendix~\ref{app:hyperparams}.
+
+\section{Training, Tuning and Compute}
+\label{app:sec_training}
+The settings behind Section~\ref{sec:setup}, the costs reported in Section~\ref{sec:cost}, and how
+the paired control runs are trained.
+
+\subsection{Full Hyperparameter Settings}
+\label{app:hyperparams}
+\begin{table}[H]
+\centering\footnotesize
+\caption{Method-specific values used by the released campaigns. Bias in Bios values
+are tuned under Eq.~\ref{eq:tuning_objective} with a 20-trial budget and
+10k-sample-per-task selection subsets. Spurious methods with free parameters,
+including FSW, use the same objective and a 15-trial budget. Per-method Bias in Bios
+BERT LRs are tuned independently.}
+\label{tab:full_hyperparams}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Parameter} & \textbf{Spurious Shift} & \textbf{Bias in Bios} \\
+\midrule
+\multicolumn{3}{l}{\emph{Shared training}} \\
+Head LR / Weight decay        & $3{\times}10^{-4}$ / $10^{-4}$ & $3{\times}10^{-4}$ / $10^{-4}$ \\
+BERT LR                       & ---            & ${\sim}2{\times}10^{-5}$ (per-method) \\
+Batch size / Epochs per task  & 512 / 30 (early stop) & 256 / 2 \\
+Warmup / Grad-clip norm       & 3 ep / 3.0     & 6\% steps / 3.0 \\
+Memory per task / A-GEM batch & 800 / 448      & 800 / 448 \\
+\midrule
+\multicolumn{3}{l}{\emph{GroupDRO}} \\
+$\eta$ / $C$                  & 0.0056 / 2.8521 & 0.0212 / 2.0997 \\
+\midrule
+\multicolumn{3}{l}{\emph{FaIRL-inspired diagnostic}} \\
+$\lambda$ (adversarial) / $\varepsilon$ (MCR$^2$) & 4.1749 / 1.3385 & 0.1661 / 1.9891 \\
+\midrule
+\multicolumn{3}{l}{\emph{DER++}} \\
+$\alpha_r$ / $\beta_r$        & 0.1724 / 0.1732  & 0.3071 / 1.7255 \\
+\midrule
+\multicolumn{3}{l}{\emph{FSW}} \\
+$\alpha$ / $\lambda$ / $\tau$ & 0.00108 / 0.2866 / 1.4417 & $5.25{\times}10^{-4}$ / 0.1531 / 4.3797 \\
+\midrule
+\multicolumn{3}{l}{\emph{FAIR-GEM}} \\
+$\alpha$ / $\beta$ / alternating passes & 0.3794 / 3.1940 / 15 & 0.2444 / 1.8105 / 15 \\
+SGD-arm LR (Appendix~\ref{app:sgd}) & $3.0{\times}10^{-3}$ & --- \\
+\midrule
+\multicolumn{3}{l}{\emph{Fair-DER++}} \\
+$\alpha_r$ / $\beta_r$ (replay) & 1.0460 / 0.2601 & 0.2801 / 1.9243 \\
+$\varepsilon_\alpha$ / $\varepsilon_\beta$ & 0.3753 / 1.1352 & 0.3792 / 1.0569 \\
+SGD-arm LR (Appendix~\ref{app:sgd}) & $2.3{\times}10^{-2}$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the BERT learning rate is tuned per method, the single value quoted in
+Table~\ref{tab:full_hyperparams} is a summary; the selected rates span a factor
+of $\BertLrSpread$ and are listed individually below.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Per-method Bias in Bios BERT learning rates, each selected by its own
+Optuna study under Eq.~\ref{eq:tuning_objective} with the shared 20-trial
+budget. The head learning rate is fixed at $3{\times}10^{-4}$ for every method.}
+\label{tab:bert_lrs}
+\begin{tabular}{lclc}
+\toprule
+\textbf{Method} & \textbf{BERT LR} & \textbf{Method} & \textbf{BERT LR} \\
+\midrule
+Joint retrain & \BertLrJoint    & FaIRL-insp. & \BertLrFairl \\
+Fine-tune     & \BertLrFinetune & FSW         & \BertLrFsw \\
+A-GEM         & \BertLrAgem     & FAIR-GEM    & \BertLrFairgem \\
+DER++         & \BertLrDerpp    & Fair-DER++  & \BertLrFairderpp \\
+GroupDRO      & \BertLrGroupdro &             & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The tuned loss penalty of Appendix~\ref{app:loss_penalty} uses $\lambda=\RvTunedLam$.
+The selection-weight control of Appendix~\ref{app:ctl_weights} re-tunes every
+Spurious Shift method at AP weights 0.25 and 1.5. Table~\ref{tab:weight_hyperparams}
+lists what it selected.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Spurious Shift settings selected at AP weights 0.25 and 1.5, 15 trials
+each; the released values at 0.75 are in Table~\ref{tab:full_hyperparams}.
+FaIRL's adversary width is \RvWLowFairlAdvDim{} at both weights.}
+\label{tab:weight_hyperparams}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Method} & \textbf{Parameter} & \textbf{AP weight 0.25} & \textbf{AP weight 1.5} \\
+\midrule
+GroupDRO   & $\eta$ / $C$ & \RvWLowDroEta{} / \RvWLowDroAdj & \RvWHighDroEta{} / \RvWHighDroAdj \\
+FaIRL-insp. & $\lambda$ / $\varepsilon$ & \RvWLowFairlLambda{} / \RvWLowFairlEps & \RvWHighFairlLambda{} / \RvWHighFairlEps \\
+DER++      & $\alpha_r$ / $\beta_r$ & \RvWLowDerppAlpha{} / \RvWLowDerppBeta & \RvWHighDerppAlpha{} / \RvWHighDerppBeta \\
+FSW        & $\alpha$ / $\lambda$ / $\tau$ & \RvWLowFswAlpha{} / \RvWLowFswLambda{} / \RvWLowFswTau & \RvWHighFswAlpha{} / \RvWHighFswLambda{} / \RvWHighFswTau \\
+FAIR-GEM   & $\alpha$ / $\beta$ & \RvWLowFairgemAlpha{} / \RvWLowFairgemBeta & \RvWHighFairgemAlpha{} / \RvWHighFairgemBeta \\
+Fair-DER++ & $\alpha_r$ / $\beta_r$ & \RvWLowFairderppAlpha{} / \RvWLowFairderppBeta & \RvWHighFairderppAlpha{} / \RvWHighFairderppBeta \\
+           & $\varepsilon_\alpha$ / $\varepsilon_\beta$ & \RvWLowFairderppEpsAlpha{} / \RvWLowFairderppEpsBeta & \RvWHighFairderppEpsAlpha{} / \RvWHighFairderppEpsBeta \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Runtime Overhead, and Its Environment Sensitivity}
+\label{app:runtime}
+Relative to their backbones, the projections cost $\RtSpFairgemn\times$ (FAIR-GEM
+vs.\ A-GEM) and $\RtSpFairderppn\times$ (Fair-DER++ vs.\ DER++) on Spurious
+Shift, and $\RtBiFairgemn\times$/$\RtBiFairderppn\times$ on Bias in Bios. This
+overhead is one extra backward pass and a rank-one update per step, so its
+ratio to the backbone is stable across environments and does not grow with
+dataset size. Its absolute cost still grows with model size and the number of
+training steps.
+
+FSW's cost is not stable, and the instability is worth reporting because it is
+easy to mistake for a property of the method. Its per-epoch linear program over
+all current-task samples dominates its runtime. We suspect the solve time
+depends on which linear-programming backend SciPy resolves
+\texttt{method="highs"} to, but the comparison below cannot isolate that factor. We
+measured the identical configuration (30 epochs per task, $150$ solves over
+$4{,}000$ samples, the same pinned dependency versions and the same tuned
+hyperparameters) in two environments and obtained
+$\EnvAFswOverDerpp\times$ DER++ in one and $\EnvBFswOverDerpp\times$ in the
+other, a factor of ${\sim}\EnvFswRatio$. The two runs produce statistically
+indistinguishable results and identical sample-retention behavior, so the
+difference is solve time alone. Every other method moved by less than
+$\EnvOtherMaxRatio\times$ between the same two environments, which isolates the
+cause to FSW's LP call rather than to hardware speed.
+
+Two disclosures this comparison needs and did not carry. The two sides do not
+share a seed basis: the reference environment is a preserved snapshot taken when
+the campaign ran \NSeedsEnvRefW{} seeds, while the comparison environment is the
+current \NSeedsSpuriousW{}-seed campaign. Each side is normalized by its own
+DER++ time, so machine speed divides out and the mismatch adds noise to one side
+rather than bias to the ratio, but a seed basis belongs next to the claim it
+supports, and re-measuring
+the reference side at \NSeedsSpuriousW{} seeds would mean reconstructing an
+environment we no longer have, which is the same reason the snapshot exists at
+all. And it varies
+whole environments rather than one factor at a time: we did not hold hardware,
+BLAS build, thread count and SciPy version fixed while flipping the solver
+backend, so we can attribute the spread to the LP call but not to any single
+component of it. A factor-by-factor sweep is the experiment that would, and we
+have not run it.
+
+We therefore make no portable claim about FSW's absolute cost. Across the two
+benchmarks epoch count is confounded with solver backend, so we attribute the
+contrast between them to neither. What the data does
+support is narrower and more useful for a deployment decision: an
+LP-based intervention inherits the variance of its solver stack, where a
+fixed-cost projection does not.
+
+On Spurious Shift, FSW retains $\FswKeptMean\%$ of current-task samples on average;
+seed--task means range from $\FswKeptMin\%$ to $\FswKeptMax\%$, and this figure is unchanged
+across both environments. Full per-method wall-clock and sample-retention
+tables ship with the code.
+
+\subsection{Omissions in Our Environment Record}
+\label{app:envrecord}
+The recommendation this finding implies is to report the environment, so it is
+worth saying where our own record stops. We pinned and logged Python, SciPy and
+the full dependency set, and we report both wall-clock figures and the ratio
+between them. We did not record the BLAS implementation, the thread count, or
+the OS build, which, for a difference that lives entirely in a linear-program
+solve, are the three most likely places for it to come from. Anyone trying to
+reproduce the ${\sim}\EnvFswRatio$ spread should record those first, and we
+would if we ran it again.
+
+\subsection{Paired Control Runs}
+\label{app:control_runs}
+The Spurious Shift controls each change one factor against the released arms: the
+projection against the replay coefficients (Appendix~\ref{app:ctl_projection}), a loss
+penalty at matched accuracy and tuned (Appendix~\ref{app:loss_penalty}), the drifts
+behind the monitors' disagreement (Appendix~\ref{app:ctl_factors}), the projection of
+AdamW's step (Appendix~\ref{app:sgd}) and the selection weight
+(Appendix~\ref{app:ctl_weights}). Each method in a job is trained alone from the seed,
+so arms within a seed share initialization and batch order, and comparisons within a
+study are paired. The runs replicate the released numbers rather than reproduce them
+bit for bit, because the released campaign trains its methods in one interleaved
+process. Their per-seed results are under \texttt{results/controls/}, one folder per
+group of studies, written by \texttt{scripts/spurious/control\_runs.py}.
+
+\section{Statistics and Reproducibility}
+\label{app:sec_stats}
+How the significance claims are corrected for multiplicity, and how far the numbers reproduce.
+
+\subsection{Multiplicity Across the Permutation Family}
+\label{app:multiplicity}
+Every comparison we test uses the same exact two-sided paired permutation
+procedure, and there are $\PermNTests$ of them: $\PermNTestsSpurious$ on
+Spurious Shift and $\PermNTestsBios$ on Bias in Bios, four metrics for each of
+our two methods against its own backbone, plus the FAIR-GEM-SGD versus FSW
+comparison. A
+$p$-value of $\PermFloor$ describes the chance of a difference this large under
+the null for the test performed, and once several tests are performed the
+relevant question is the chance that the most extreme of them looks this large,
+which is a different and larger number.
+
+We use Holm--Bonferroni. It controls the family-wise error rate, is uniformly at
+least as powerful as plain Bonferroni, and assumes nothing about the dependence
+structure, which matters here because balanced accuracy, worst-group
+accuracy, accuracy parity and equalized odds are computed from the same
+predictions on the same seeds and are strongly dependent. Under dependence Holm
+is conservative, so a result that survives it survives.
+
+The natural family is one benchmark: a single set of hypotheses about the same
+methods on the same task sequence. We report the pooled family over both
+benchmarks as well, because a paper arguing that protocol choices decide results
+should not be choosing the partition that suits it. Both columns are in
+\texttt{venue\_studies.csv}.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+& \multicolumn{1}{c}{Tests} & \multicolumn{2}{c}{Clearing $p<0.05$} \\
+\cmidrule(lr){3-4}
+Benchmark & $m$ & raw & Holm (per benchmark) \\
+\midrule
+Spurious Shift & \PermNTestsSpurious & \PermNSigSpurious & \PermNSigHolmSpurious \\
+Bias in Bios & \PermNTestsBios & \PermNSigBios & \PermNSigHolmBios \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On Spurious Shift the conclusion is unchanged: all $\PermNSigSpurious$ backbone
+comparisons sit at the floor $\PermFloor$ and clear the threshold after
+correction at $\PermFairderppAccParityHolm$ per benchmark, or
+$\PermFairderppAccParityHolmPooled$ pooled. On Bias in Bios it changes: exactly
+one of the $\PermNTestsBios$ tests reached $p<0.05$ raw (Fair-DER++ against
+DER++ on equalized odds, at $\PermBiosFairderppEOP$, favoring the backbone)
+and after correction it is at $\PermBiosFairderppEOHolm$ per benchmark and
+$\PermBiosFairderppEOHolmPooled$ pooled. Nothing on that benchmark clears the
+threshold once the family is accounted for. That comparison, which favors the
+backbone over our own method, is a difference the ten seeds are consistent about
+and the design cannot certify at this family size.
+
+\paragraph{The corrected floor.} The floor arithmetic extends, and the extension
+is more useful than the correction. The smallest
+$p$-value an exact paired test can return is $2/2^n$; the smallest a
+Holm-corrected exact paired test can return is $m\cdot2/2^n$, since the smallest
+adjusted value in a family of $m$ is the smallest raw value multiplied by $m$.
+The seed budget a design needs is therefore a function of how many comparisons
+it intends to make, not a constant. For the family sizes here:
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+& \multicolumn{3}{c}{Smallest attainable corrected $p$} \\
+\cmidrule(lr){2-4}
+Family & $n=3$ & $n=5$ & $n=\PermNSeeds$ \\
+\midrule
+Spurious Shift ($m=\PermNTestsSpurious$) & \PermFloorHolmSpuriousThree & \PermFloorHolmSpuriousFive & \PermFloorHolmSpurious \\
+Bias in Bios ($m=\PermNTestsBios$) & \PermFloorHolmBiosThree & \PermFloorHolmBiosFive & \PermFloorHolmBios \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At three seeds no corrected result is available at any effect size, and at five
+the floor is above $p<0.5$, so the conventional budget in this literature cannot
+support a multiplicity-corrected claim about a family of this size at all. At ten
+seeds the floor is $\PermFloorHolmSpurious$, which clears $0.05$ but not by much:
+a family twice this size would not. The procedural remedy is one line long
+(report the seed count and the number of comparisons beside the $p$-value), and
+both numbers are free.
+
+\paragraph{Residual limitations.} A family-wise correction addresses tests we
+ran and reported. It says nothing about comparisons examined and not reported,
+and nothing about the choice of which comparisons to run, which was made after
+seeing the benchmark. We predeclared no analysis plan; the family above is the
+set of tests the manuscript contains, and a reader has to take our word that it
+is also the set we performed.
+
+\subsection{Determinism and Cross-Platform Reproduction}
+\label{app:replication}
+We separate two questions that reproducibility claims often conflate.
+
+\paragraph{Determinism.} The pipeline is deterministic on a fixed
+machine. Two runs of the same
+seed on the same machine under the pinned dependency set produce
+bitwise-identical result matrices (maximum absolute difference $0$ across
+every metric and method we checked). Every source of randomness (model
+initialization, batch order, memory sampling, and the generated dataset) is
+seeded, so a third party on comparable hardware reproduces our numbers exactly
+rather than approximately.
+
+\paragraph{Cross-platform reproduction.} Across platforms the campaign does not
+reproduce bitwise, which is expected. Rerunning it under the same pinned versions on
+different hardware moved matrix cells for every method, including those with no fairness
+machinery, which locates the cause in platform-level floating-point and BLAS
+behavior rather than in any method or in our seeding. PyTorch does not
+guarantee bitwise reproducibility across platforms, and we therefore report the
+platform (Appendix~\ref{app:hyperparams}) rather than claiming
+hardware-independent determinism.
+
+\paragraph{Conclusion stability across platforms.} The reported conclusions do
+survive the platform change. The aggregates are stable, in that every reported mean shifts by at most
+$\RepMaxShiftExFsw$ except FSW, whose accuracy-parity gap moves by
+$\RepFswAPShift$ with roughly doubled seed variation, consistent with the
+sensitivity of its per-epoch linear program and with the non-monotone sweep
+response in Figure~\ref{fig:tradeoff}. Every qualitative conclusion replicates:
+DER++ retains the most accuracy and carries the largest gap, both projection
+methods reduce their backbones' gaps by roughly a factor of four, and
+Fair-DER++ records the best retention. Per-method figures are in
+\texttt{replication\_summary.csv}. We regard a result that survives a platform
+change as better evidence than one that reproduces only bitwise on the machine
+that produced it.
+
+\subsection{Provenance of the Realized-Step Diagnostic}
+\label{app:diag_provenance}
+A per-step mechanism claim should name the runs it was measured on, so we state
+it precisely. The realized-step rates in Section~\ref{sec:theory_scope} come
+from the same $\NSeedsSpurious$ seeds that produced Table~\ref{tab:spurious},
+re-executed on the same machine with the step diagnostic enabled. The
+instrumentation only measures around the optimizer step, and we verified rather
+than assumed that this leaves training untouched: the instrumented run
+reproduces the campaign's result matrices exactly, with a maximum
+absolute difference of zero across every seed, metric and method. The
+diagnostics therefore describe the runs the tables report, not a parallel set
+of runs under the same protocol.
+
+The Bias in Bios diagnostic is narrower and we state that too. The step
+diagnostic is opt-in, and the instrumented pass was run for three of the
+$\NSeedsBios$ seeds the Bias in Bios tables report, so
+Figure~\ref{fig:bios_projection} describes a subset of those runs rather than all
+of them. It supports the per-step mechanism claim on the runs it covers and we
+draw no cross-seed distribution from it; extending it is an instrumented re-run
+of the remaining seeds, not a new measurement.
+
+\section{Failure 1: Additional Results}
+\label{app:sec_failure1}
+Results behind Section~\ref{sec:sla}: the monitors over every threshold pair, the drift that
+produces their disagreement, and the per-task Spurious Shift figures.
+
+\subsection{Monitor Threshold Grid}
+\label{app:alarm_grid}
+Figure~\ref{fig:alarm_grid} repeats the monitor simulation of Section~\ref{sec:sla}
+over 300 threshold pairs, 20 accuracy tolerances by 15 gap thresholds, and colors
+each pair by the outcome that at least eight of the ten seeds share. On Spurious
+Shift, DER++ and joint retraining raise only the disparity alarm over most of the
+grid, the outcome at the headline thresholds. Both alarms fire only at the
+tightest tolerances, where the task-3 swap trips the accuracy monitor. Fair-DER++
+leaves both silent over most of the grid, and FAIR-GEM fires only the accuracy
+alarm. On Bias in Bios every continual learner fires the accuracy alarm at every
+tolerance, joined by the disparity alarm wherever the gap threshold falls below its
+equalized-odds gap, so the disagreement of Section~\ref{sec:sla} does not occur
+there. Per-seed counts for every method and both gap metrics are in
+\texttt{results/controls/no\_retraining/alarm\_grid.csv}, written by
+\texttt{evaluation/no\_retraining.py}.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{alarm_grid.pdf}
+  \caption{\textbf{Alarm outcome across threshold pairs.} Each cell is one pair of
+  accuracy tolerance $\tau$ and gap threshold $\gamma$, colored by the outcome at
+  least eight of the \NSeedsSpuriousW{} seeds share; white cells have no such outcome.
+  Top: Spurious Shift with the accuracy-parity gap, the paper's monitor. Bottom: Bias
+  in Bios with the equalized-odds gap, its reported metric. The cross marks the
+  headline thresholds, $\tau=\MonAccTol$ points and $\gamma=\MonGapTol$.}
+  \label{fig:alarm_grid}
+\end{figure}
+
+\subsection{Which Drift Produces the Disagreement}
+\label{app:ctl_factors}
+A $2{\times}2{\times}2$ control (Appendix~\ref{app:control_runs}) switches Spurious
+Shift's feature swap, signal decline and shortcut escalation on and off, holding an off
+factor at its schedule's mean, and trains fine-tuning, DER++, Fair-DER++ and joint
+retraining in each cell.
+
+\paragraph{With the feature swap, every cell disagrees.} With the swap at task~3, DER++
+and joint retraining pass the accuracy monitor and fail the disparity monitor on every
+seed, whether or not the signal declines or the shortcut escalates
+(Table~\ref{tab:controls_factors}). Without the swap only DER++ in the decline-only
+cell disagrees. Escalation does not drive the gap: with the swap on, turning it off
+increases gap growth for both methods. A disagreement counts seeds whose final past-task
+gap ends above $\gamma=\MonGapTol$, so it tracks the gap's level, not its growth:
+growth is \RvFacGrowRotLo--\RvFacGrowRotHi{} with the swap and
+\RvFacGrowNoRotLo--\RvFacGrowNoRotHi{} without it, ranges that overlap. The final-gap
+columns show what the swap does. With it, both methods end every cell above
+$\gamma$; without it, only DER++'s decline-only cell crosses $\gamma$, and the
+stationary control ends just below it.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Which drift produces the disagreement.} Each row switches the feature swap
+at task~3, the decline of the legitimate signal and the escalation of the shortcut on or off; an
+off factor is held at its schedule's mean. Disagree: seeds of ten on which the accuracy monitor
+stays silent and the disparity monitor fires, at the headline thresholds. Growth: mean over
+past tasks of the final gap minus the gap when the task was learned. Final gap: mean
+over past tasks of the gap after the last task, the level the disparity monitor
+compares with $\gamma$.}
+\label{tab:controls_factors}
+\begin{tabular}{cccccccccc}
+\toprule
+ & & & \multicolumn{3}{c}{DER++} & & \multicolumn{3}{c}{Joint retrain} \\
+\cmidrule(lr){4-6}\cmidrule(lr){8-10}
+Swap & Decline & Escalation & Disagree & Growth & Final gap & & Disagree & Growth & Final gap \\
+\midrule
+\checkmark & \checkmark & \checkmark & \RvFacRotDecEscDerppDis & \RvFacRotDecEscDerppGrow & \RvFacRotDecEscDerppPast & & \RvFacRotDecEscJointDis & \RvFacRotDecEscJointGrow & \RvFacRotDecEscJointPast \\
+\checkmark & \checkmark & -- & \RvFacRotDecNoEscDerppDis & \RvFacRotDecNoEscDerppGrow & \RvFacRotDecNoEscDerppPast & & \RvFacRotDecNoEscJointDis & \RvFacRotDecNoEscJointGrow & \RvFacRotDecNoEscJointPast \\
+\checkmark & -- & \checkmark & \RvFacRotNoDecEscDerppDis & \RvFacRotNoDecEscDerppGrow & \RvFacRotNoDecEscDerppPast & & \RvFacRotNoDecEscJointDis & \RvFacRotNoDecEscJointGrow & \RvFacRotNoDecEscJointPast \\
+\checkmark & -- & -- & \RvFacRotNoDecNoEscDerppDis & \RvFacRotNoDecNoEscDerppGrow & \RvFacRotNoDecNoEscDerppPast & & \RvFacRotNoDecNoEscJointDis & \RvFacRotNoDecNoEscJointGrow & \RvFacRotNoDecNoEscJointPast \\
+-- & \checkmark & \checkmark & \RvFacNoRotDecEscDerppDis & \RvFacNoRotDecEscDerppGrow & \RvFacNoRotDecEscDerppPast & & \RvFacNoRotDecEscJointDis & \RvFacNoRotDecEscJointGrow & \RvFacNoRotDecEscJointPast \\
+-- & \checkmark & -- & \RvFacNoRotDecNoEscDerppDis & \RvFacNoRotDecNoEscDerppGrow & \RvFacNoRotDecNoEscDerppPast & & \RvFacNoRotDecNoEscJointDis & \RvFacNoRotDecNoEscJointGrow & \RvFacNoRotDecNoEscJointPast \\
+-- & -- & \checkmark & \RvFacNoRotNoDecEscDerppDis & \RvFacNoRotNoDecEscDerppGrow & \RvFacNoRotNoDecEscDerppPast & & \RvFacNoRotNoDecEscJointDis & \RvFacNoRotNoDecEscJointGrow & \RvFacNoRotNoDecEscJointPast \\
+-- & -- & -- & \RvFacNoRotNoDecNoEscDerppDis & \RvFacNoRotNoDecNoEscDerppGrow & \RvFacNoRotNoDecNoEscDerppPast & & \RvFacNoRotNoDecNoEscJointDis & \RvFacNoRotNoDecNoEscJointGrow & \RvFacNoRotNoDecNoEscJointPast \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Additional Spurious Shift Figures}
+\label{app:figures}
+Figures~\ref{fig:summary_acc}, \ref{fig:trajectory} and \ref{fig:heatmaps} give the final
+summary, the per-task trajectories and the full result matrices behind
+Section~\ref{sec:sla}.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{spurious_summary_main.pdf}
+  \caption{\textbf{Spurious Shift summary.} Top: final balanced accuracy and
+  accuracy BWT. Bottom: final AP gap and fairness BWT. DER++ retains accuracy
+  but has the largest AP gap; FAIR-GEM and Fair-DER++ reduce their backbones'
+  gaps by factors of $\SpFairgemFold$ and $\SpFairderppFold$. FSW reaches a
+  lower gap at a lower accuracy point.
+  Error bars show $\pm1$ SD over \NSeedsSpuriousW{} seeds.}
+  \label{fig:summary_acc}
+  \label{fig:summary_fairness}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{spurious_trajectories.pdf}
+  \caption{\textbf{Per-task trajectories on Spurious Shift.} (a) Task-0
+  accuracy isolates catastrophic forgetting (the task-3 feature rotation);
+  (b) average seen-task accuracy measures adaptability; (c) current-task
+  $\DAP$ measures fairness as the shortcut escalates. The
+  benchmark is designed so that (a) and (c) vary independently: DER++ retains
+  accuracy while accumulating disparity, whereas GroupDRO keeps disparity low
+  but forgets. FAIR-GEM, Fair-DER++, and FSW trade accuracy and disparity at
+  different operating points.}
+  \label{fig:trajectory}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{spurious_forgetting_heatmaps.pdf}
+  \caption{\textbf{Full lower-triangular result matrices on Spurious Shift}
+  (held-out balanced accuracy; row $j$ = state after training through task
+  $j$, column $i$ = evaluation on task $i$). The sharp drop in columns T0--T2
+  at row T3 for Fine-tune, A-GEM, and GroupDRO is the feature-rotation
+  forgetting event; FAIR-GEM and Fair-DER++ retain markedly higher off-diagonal
+  accuracy. Cells show \NSeedsSpuriousW{}-seed means; title uncertainties are SDs of the
+  seed-level final-task averages.}
+  \label{fig:heatmaps}
+\end{figure}
+
+
+\section{Failure 2: Additional Results}
+\label{app:sec_failure2}
+Results behind Section~\ref{sec:collapse}: the Bias in Bios readouts and secondary metrics, the
+frozen-encoder control, and reruns at a longer token budget.
+
+\subsection{Bias in Bios: Secondary Metrics and Figures}
+\label{app:bios}
+
+Two notes on the metrics. On Bias in Bios the demographic-parity gap sums, over
+professions, the absolute difference in how often each profession is predicted
+for the two groups, following \citet{roychowdhury2023sustaining}, so its scale
+differs from the binary gap on Spurious Shift. And the memory-refit column of
+Table~\ref{tab:bios} refits replay methods on their own memory but memoryless
+methods on a draw from all observed training data, so some heads that collapse
+when deployed score higher than DER++ there. Fine-tuning and GroupDRO keep no
+memory and reach $\BiFinetuneMemBalAccn$ and $\BiGroupdroMemBalAccn$ on that draw
+against DER++'s $\BiDerppMemBalAccn$, which is not a like-for-like comparison.
+A-GEM and FAIR-GEM are refit on their own memory, so their higher scores
+($\BiAgemMemBalAccn$ and $\BiFairgemMemBalAccn$) do show a collapsed head over
+an encoder whose retained data still supports a good linear readout
+(Section~\ref{sec:collapse}).
+
+\input{sections/tab-readouts}
+
+\input{sections/tab-bios-secondary}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{bios_head_vs_probe.pdf}
+  \caption{\textbf{Deployed head versus memory-refit head on Bias in Bios.} Deployed linear head
+  (left) vs.\ memory-refit head (right). Replay methods use their
+  3,995-example realized final memory; memoryless methods use a seeded
+  4,000-example nominal-budget sample of observed training data. Bars are
+  means over \NSeedsBiosW{} seeds.}
+  \label{fig:bios_headprobe}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{bios_pareto_head.pdf}
+  \caption{\textbf{Deployed-head accuracy--fairness frontier on Bias in Bios.}
+  Among methods above 0.5 balanced accuracy, DER++, FSW, and Fair-DER++ occupy
+  nearby utility points, while DER++ has the lowest observed gaps on both
+  fairness axes. Points are means over \NSeedsBiosW{} seeds and are drawn
+  translucent because DER++ and Fair-DER++ nearly coincide. Pairwise
+  significance is not read off this scatter; the one comparison we test is
+  reported with its exact permutation $p$-value in the main text.}
+  \label{fig:bios_pareto}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{bios_probe_summary.pdf}
+  \caption{\textbf{Bias in Bios memory-refit summary.} The vanilla linear
+  head is refit on frozen encoders using method-specific retained data. Panels report balanced accuracy,
+  worst-group accuracy, and AP; our methods ($\star$) are the blue bars and the dashed
+  line is the joint-training reference.}
+  \label{fig:bios_summary}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{bios_ncm.pdf}
+  \caption{\textbf{Encoder quality on Bias in Bios (nearest-class-mean).}
+  Diagnostic using class centroids computed from all training examples, not
+  the replay budget or a deployable head. It isolates encoder quality from head
+  recency bias. DER++ has the highest NCM score among continual learners
+  ($\BiDerppNCMn\pm\BiDerppNCMsd$), followed by FSW
+  ($\BiFswNCMn\pm\BiFswNCMsd$) and Fair-DER++ ($\BiFairderppNCMn\pm\BiFairderppNCMsd$).}
+  \label{fig:bios_ncm}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{bios_head_vs_probe_metrics.pdf}
+  \caption{\textbf{Deployed head versus memory-refit head (appendix view).} Deployed head (lighter)
+  vs.\ memory-refit head (solid) for worst-group accuracy, TPR gap, and demographic
+  parity gap. Complements Figure~\ref{fig:bios_headprobe}.}
+  \label{fig:bios_headprobe_app}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{bios_projection_diagnostics.pdf}
+  \caption{\textbf{Bias in Bios projection diagnostics.} Projection firing
+  rates by task (left) and the dynamic margin against measured group-loss
+  disparity (right), as means over the seeds the step diagnostic instrumented
+  (Appendix~\ref{app:diag_provenance}). These measurements support the per-step
+  mechanism claims but do not imply optimizer-level convergence.}
+  \label{fig:bios_projection}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{bios_gender_leakage.pdf}
+  \caption{\textbf{Gender leakage in Bias in Bios representations.} A
+  post-hoc gender probe stays well above chance for every method. FaIRL-insp.
+  reduces leakage most, followed by A-GEM and FSW, and no method produces
+  group-invariant representations. Mean over \NSeedsBiosW{} seeds; lower is better.}
+  \label{fig:bios_leakage}
+\end{figure}
+
+Memory-refit results are additionally computed under a fairness-aware
+(Kamiran--Calders reweighed) head. This checks the readout weighting but does
+not remove the retained-data confound. Separately, the released
+shared-reference logistic-head protocol fits all methods on the same held-out
+validation examples. The NCM result in Table~\ref{tab:bios_secondary} is a
+different shared-data diagnostic: it computes each encoder's class centroids
+from all training examples and supplies the reported cross-method ranking.
+
+\subsubsection{Conditional-Surrogate Training Pilot}
+\label{app:conditional_pilot}
+We piloted a label-conditioned training surrogate for Fair-DER++ on Bias in
+Bios under the identical tuned protocol (20 validation-only Optuna trials in a
+separate study), then probed the selected configurations on validation EO.
+Conditioning did not improve the composite objective ($\CondPilotComposite$ vs.\ $\CondPilotCompositeRef$),
+validation EO ($\CondPilotEO$ vs.\ $\CondPilotEORef$), or AP ($\CondPilotAP$ vs.\ $\CondPilotAPRef$). We therefore
+retain the unconditional surrogate. A memory- or EMA-stabilized conditional
+estimator remains unevaluated (artifacts:
+\texttt{pilot\_conditional\_trials.csv}, \texttt{pilot\_eo\_probe.csv}).
+
+\subsection{Frozen-Encoder Control}
+\label{app:frozen}
+To test whether the readout/representation separation depends on encoder
+plasticity, we rerun the sequence with BERT frozen, each method training only an
+MLP head on cached embeddings. Absolute levels fall, as a weaker representation
+implies: joint retraining reaches $\FrzJointHeadBalAccn$ on the deployed head
+against $\BiJointHeadBalAccn$ when the encoder is fine-tuned.
+
+Two things carry over. Collapse still occurs: FAIR-GEM's deployed head sits at
+$\FrzFairgemHeadBalAccn$, at the same recency ceiling, so a readout failure of
+this kind does not require the encoder to have drifted during training. And the
+refit still recovers it, to $\FrzFairgemMemBalAccn$, reproducing the main arm's
+structure at a lower ceiling.
+
+One thing does not carry over: the ranking. Under memory-refit the fine-tuned arm
+places FAIR-GEM first among the continual learners ($\BiFairgemMemBalAccn$),
+while the frozen arm places it behind joint retraining ($\FrzJointMemBalAccn$),
+DER++ ($\FrzDerppMemBalAccn$) and Fair-DER++ ($\FrzFairderppMemBalAccn$). One
+protocol, one dataset, and the same methods ordered differently according only to
+how much encoder plasticity the setup permits. This is a second axis of the
+protocol sensitivity the main text reports along the readout axis, and it points
+the same way: an encoder ranking is a property of the measurement setup as much
+as of the encoders.
+
+\paragraph{Encoder plasticity and readout disagreement.}
+This arm's nearest-class-mean column initially read exactly $1/25$ for every
+method, joint retraining included, which does not collapse on the deployed head.
+The cause was a data-loading defect specific to the frozen configuration: the NCM
+script requested tasks without frozen encoder embeddings, which is correct while
+the encoder is fine-tuned (the model then consumes token ids), but with a frozen
+encoder those embeddings are the model's input, so every method received
+the same uninformative features and the nearest-centroid assignment degenerated
+onto the final task's classes. Delegating that flag to the task factory fixes it.
+The defect could not affect the fine-tuned results: with fine-tuning on,
+\texttt{get\_tasks} in \texttt{clea/bios/factory.py} resolves
+\texttt{need\_frozen\_embeds} to \texttt{False}, the value the old call passed, and we re-ran the frozen arm's NCM over all
+$\NSeedsBios$ seeds after fixing it.
+
+The corrected column is ordered as one would expect (joint retraining first at
+$\FrzJointNCMn$, then Fair-DER++ ($\FrzFairderppNCMn$) and DER++
+($\FrzDerppNCMn$), with plain fine-tuning last among the learners at
+$\FrzFinetuneNCMn$), and it supports a claim the main text could not make. In the
+fine-tuned arm the two representation readouts show no detectable agreement on
+how to order the methods: Spearman $\rho=\RhoReadoutFt$ across
+$\RhoReadoutFtN$ methods ($p=\RhoReadoutFtP$, exact two-sided permutation over
+rank orderings). With the encoder frozen they agree closely,
+$\rho=\RhoReadoutFz$ ($p=\RhoReadoutFzP$).
+Two readings of that contrast are available and we take the weaker one. A
+non-significant rank correlation over $\RhoReadoutFtN$ methods is not evidence
+that the readouts disagree; it is a failure to establish that they agree, and at
+this number of methods the test cannot separate genuine reordering from
+insufficient power. We therefore rest the claim on the reordering we observe
+directly rather than on the correlation contrast: the inversion the main text
+reports occurs in the fine-tuned arm and is absent in the frozen one. On that
+evidence the readout disagreement is not an irreducible property of probing
+representations but is associated with end-to-end plasticity. When every method
+shares a fixed encoder and only a shallow trunk adapts, memory-refit and NCM
+measure nearly the same thing. This localizes
+the protocol sensitivity rather than merely documenting it, and it is why we
+report which readout a number came from wherever we report one.
+
+\subsection{Bias in Bios Reruns}
+\label{app:bios_controls}
+These studies rerun Bias in Bios through the released pipeline on another
+machine, with the 32-token hyperparameters and no re-tuning. That machine did not
+reproduce a released seed bit for bit, so a comparison with Table~\ref{tab:bios}
+crosses environments, while the decision rule below compares methods within one. Every run seeds FSW's batch order
+from the run seed, and each process has its own GPU. Results are imported into
+\texttt{results/controls/<study>/} by \texttt{evaluation/bios\_controls.py}. Each
+study trains only the methods it names, so we read no other row from it.
+
+\paragraph{The decision rule, fixed before the runs.} At 128 tokens we compare
+Fair-DER++ and FSW with DER++ on the deployed-head equalized-odds gap, seed by
+seed. We conclude that a method does not improve on DER++ by more than $0.01$
+when two conditions hold. Both methods' mean balanced accuracy must be at least
+$0.5$, the accuracy floor of Section~\ref{sec:collapse}, and the lower bound of
+a 95\% t-interval on the paired difference must lie above $-0.01$. The
+conclusion fails, so the method does improve on DER++ by more than $0.01$, when
+the accuracy condition holds and the interval's upper bound lies below $-0.01$;
+any other result, including a failed accuracy condition, is inconclusive. We use the
+t-interval because at \NSeedsBiosW{} seeds a percentile bootstrap is narrower and
+would make the rule easier to pass. We also report the per-seed differences, a
+95\% percentile bootstrap over seeds and how many seeds go each way. The
+Holm-corrected tests of Section~\ref{sec:bios} are unchanged, and the rule
+governs only this comparison.
+
+\paragraph{At 128 tokens the conclusions hold.}
+Two runs lift the truncation to 128 tokens (Table~\ref{tab:bios_tok128}). The
+first trains DER++, Fair-DER++ and FSW on \TkFairderppNSeeds{} seeds and scores
+the deployed head only. Fair-DER++'s gap is larger than DER++'s on
+\TkFairderppNHigher{} of \TkFairderppNSeeds{} seeds, by $\TkFairderppEODiff$ on
+average, with t-interval $[\TkFairderppTLo, \TkFairderppTHi]$ and bootstrap
+$[\TkFairderppBootLo, \TkFairderppBootHi]$, so the conclusion \TkFairderppOutcome.
+FSW's mean difference is $\TkFswEODiff$, with t-interval $[\TkFswTLo, \TkFswTHi]$,
+and its gap is larger on \TkFswNHigher{} of \TkFswNSeeds{} seeds. The lower bound
+falls below $-0.01$, so the rule is \TkFswOutcome{}, although the bootstrap
+$[\TkFswBootLo, \TkFswBootHi]$, which the rule does not use, would have passed.
+All three clear the accuracy floor.
+
+The second run trains fine-tuning, A-GEM, GroupDRO and FAIR-GEM, the four whose
+heads collapse at 32 tokens, on \ClNSeeds{} seeds, and refits each head on
+memory. Its reading rule was fixed before it ran. A method still collapses if its
+deployed-head balanced accuracy is below $0.5$ on every seed, and recovers if it
+is at or above $0.5$ on every seed. Where it collapses, a refit at or above $0.5$
+on every seed places the collapse in the head. All four still collapse
+($\ClHeadBalAccMin$--$\ClHeadBalAccMax$ across seeds), and every refit recovers
+($\ClMemBalAccMin$--$\ClMemBalAccMax$), so the collapse is in the head at 128
+tokens as at 32. With three seeds this run is descriptive and carries no test.
+Its refit accuracies sit above the 32-token ones in Table~\ref{tab:bios}, but
+that comparison crosses environments as well as token budgets.
+
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Bias in Bios at 128 tokens, not re-tuned; mean~$\pm$~sd over seeds.
+BalAcc and $\Delta_{\mathrm{EO}}$ are on the deployed head; BalAcc$_{\mathrm{mem}}$
+is a head refit on memory, run only for the four methods that collapse at 32
+tokens. The collapsed heads' gaps are small for the reason
+Section~\ref{sec:collapse} gives and are not read as fairness. Run on a
+different machine from Table~\ref{tab:bios}.}
+\label{tab:bios_tok128}
+\begin{tabular}{lccc}
+\toprule
+Method & BalAcc$\uparrow$ & $\Delta_{\mathrm{EO}}\downarrow$ & BalAcc$_{\mathrm{mem}}\uparrow$ \\
+\midrule
+\multicolumn{4}{l}{\textit{\TkFairderppNSeeds{} seeds}} \\
+DER++      & \TkDerppHeadBalAcc & \TkDerppHeadEO & -- \\
+FSW        & \TkFswHeadBalAcc & \TkFswHeadEO & -- \\
+Fair-DER++ $\star$ & \TkFairderppHeadBalAcc & \TkFairderppHeadEO & -- \\
+\midrule
+\multicolumn{4}{l}{\textit{\ClNSeeds{} seeds}} \\
+Fine-tune  & \ClFinetuneHeadBalAcc & \ClFinetuneHeadEO & \ClFinetuneMemBalAcc \\
+A-GEM      & \ClAgemHeadBalAcc & \ClAgemHeadEO & \ClAgemMemBalAcc \\
+GroupDRO   & \ClGroupdroHeadBalAcc & \ClGroupdroHeadEO & \ClGroupdroMemBalAcc \\
+FAIR-GEM $\star$ & \ClFairgemHeadBalAcc & \ClFairgemHeadEO & \ClFairgemMemBalAcc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Selection on equalized odds is not tested.} Every Bias in Bios method
+is selected on the accuracy-parity gap, while the conclusions use equalized odds.
+We have not re-tuned DER++, Fair-DER++ and FSW on equalized odds, so we cannot
+say whether that selection would change which of them has the smaller gap.
+
+\paragraph{Class order is not varied.} Professions arrive in one order, by
+descending training-set frequency, and the \NSeedsBiosW{} seeds do not change
+it. We drew three alternative orders before these reruns but have not trained
+on them, so we cannot say whether a different set of final professions changes
+which methods collapse.
+
+\section{The Constraint: Additional Results}
+\label{app:sec_constraint}
+Ablations, alternatives and sensitivity studies behind Section~\ref{sec:constraint}.
+
+\subsection{Ablation Studies (Spurious Shift)}
+\label{app:ablation}
+We ablate the gradient direction, margin schedule, memory sampling, and margin
+sensitivity on Spurious Shift, retraining each variant over \NSeedsSpuriousW{} seeds while
+holding the remaining method fixed. \textbf{Static $\varepsilon$} replaces the
+dynamic margin (Eq.~\ref{eq:eps}) with a fixed value equal to the mean
+$\varepsilon_t$ the dynamic schedule actually applies, matching average
+constraint strength. \textbf{Avg grad} replaces the worst$-$best disparity
+gradient with the average-group gradient. \textbf{Top-$k$ DRO} replaces it with
+a top-$k$ loss on the worst group (FAIR-GEM only). \textbf{Uniform memory}
+removes group stratification. Finally, $\alpha$ and $\beta$ (or
+$\varepsilon_\alpha,\varepsilon_\beta$ for Fair-DER++) are varied by $\pm25\%$.
+The direction ablations are decisive: Avg grad raises AP from $\SpFairgemAPn$ to
+$\AbFairGemAvgGradAPn$ for FAIR-GEM and from $\SpFairderppAPn$ to
+$\AbFairDerppAvgGradAPn$ for Fair-DER++, while top-$k$
+DRO reaches $\AbFairGemTopkDroAPn$. Static $\varepsilon$ has different
+backbone-specific effects: FAIR-GEM loses accuracy
+($\SpFairgemBalAccn\to\AbFairGemStaticEpsBalAccn$) at similar AP, whereas
+Fair-DER++ keeps accuracy but widens AP
+($\SpFairderppAPn\to\AbFairDerppStaticEpsAPn$). The $\pm25\%$ arms
+and uniform-memory arms remain near the full methods, showing local margin
+robustness and little dependence on buffer stratification. The wider
+$k\in\{0,.25,.5,1,2,4\}$ paired sweep in Figure~\ref{fig:tradeoff} separately
+tests the global accuracy--fairness response rather than local robustness.
+A further arm replaces the projection with a loss-level penalty on the same
+disparity signal, which is the most direct alternative to the mechanism this
+paper studies; it is reported separately in Appendix~\ref{app:loss_penalty}
+because its verdict is mixed rather than confirmatory.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{spurious_ablation_fair_gem.pdf}
+  \caption{\textbf{FAIR-GEM ablations on Spurious Shift} (held-out test, final
+  model). Mean balanced accuracy (left) and AP gap (right) for the full method,
+  Static $\varepsilon$, Avg grad, Top-$k$ DRO, uniform memory, and $\pm25\%$
+  margin arms; whiskers are $\pm1$ SD over \NSeedsSpuriousW{} seeds. The direction changes
+  widen AP substantially; static $\varepsilon$ mainly reduces FAIR-GEM accuracy.}
+  \label{fig:ablation_fairgem}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{spurious_ablation_fair_derpp.pdf}
+  \caption{\textbf{Fair-DER++ ablations on Spurious Shift} (held-out test, final
+  model). Mean balanced accuracy (left) and AP gap (right) for the full method,
+  Static $\varepsilon$, Avg grad, uniform memory, and $\pm25\%$ margin arms;
+  whiskers are $\pm1$ SD over \NSeedsSpuriousW{} seeds. Avg grad widens AP most strongly;
+  static $\varepsilon$ produces a smaller but visible increase.}
+  \label{fig:ablation_fairderpp}
+\end{figure}
+
+\subsection{Projection vs.\ Replay Coefficients}
+\label{app:ctl_projection}
+Fair-DER++ differs from DER++ in its replay coefficients as well as its projection, so
+a paired control (Appendix~\ref{app:control_runs}) runs each set of coefficients with
+the projection skipped and applied.
+
+\paragraph{The projection, not the coefficients, removes the gap.} Holding the
+replay coefficients fixed, the projection lowers the accuracy-parity gap on every
+seed, by a factor of \RvProjFoldDerpp--\RvProjFoldFair{} (Table~\ref{tab:controls_projection}).
+Fair-DER++'s coefficients move the gap far less than the projection does but
+improve retention by \RvCoefRetGainLo--\RvCoefRetGainHi. Its retention advantage in Table~\ref{tab:spurious}
+therefore comes from them. The projection's own cost is \RvProjBalCost{} balanced accuracy and, at DER++'s
+coefficients, some retention.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{\textbf{Isolating the projection on Spurious Shift.} Fair-DER++ run with DER++'s
+or its own replay coefficients $(\alpha,\beta)$, with the projection skipped entirely or
+applied. Final values, mean~$\pm$~sd over ten seeds; retention change is the mean change on past
+tasks since each was learned (negative is worse).}
+\label{tab:controls_projection}
+\begin{tabular}{llccc}
+\toprule
+Replay coefficients & Projection & BalAcc & $\Delta_{\mathrm{AP}}$ & Retention change \\
+\midrule
+DER++ & off & \RvProjDerppOffBalAcc & \RvProjDerppOffAP & \RvProjDerppOffRet \\
+DER++ & on & \RvProjDerppOnBalAcc & \RvProjDerppOnAP & \RvProjDerppOnRet \\
+Fair-DER++ & off & \RvProjFairOffBalAcc & \RvProjFairOffAP & \RvProjFairOffRet \\
+Fair-DER++ & on & \RvProjFairOnBalAcc & \RvProjFairOnAP & \RvProjFairOnRet \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Loss Penalty vs.\ Gradient Projection}
+\label{app:loss_penalty}
+The most direct alternative to constraining the update is to constrain the
+objective: add the same group-loss gap to the loss and let the optimizer trade
+it off. We ran that arm. \textbf{DER++-Penalty} keeps DER++'s replay and
+distillation terms and its memory budget unchanged and adds
+$\lambda\cdot\Delta_{\text{loss}}$ to the per-batch objective, with
+$\Delta_{\text{loss}}$ the same worst$-$best group loss gap the projections use
+as their constraint direction, over the same \NSeedsSpuriousW{} seeds. Its
+coefficient is the default, not tuned under the equal-budget validation protocol
+the other methods received, and we did not run it on Bias in Bios, so this
+comparison does not place a tuned penalty on the accuracy--fairness frontier.
+
+It reaches a lower disparity gap than either projection (AP
+$=\AbDerppLossPenaltyAPn\pm\AbDerppLossPenaltyAPsd$ against $\SpFairgemAPn$ for
+FAIR-GEM and $\SpFairderppAPn$ for Fair-DER++) and the best fairness backward
+transfer of any arm we ran (F-BWT
+$=\AbDerppLossPenaltyFBWTn\pm\AbDerppLossPenaltyFBWTsd$, against
+$\SpFairderppFBWTn$ for Fair-DER++). We report this because it is the obvious
+alternative to our mechanism and it wins on the disparity axis. It also settles
+a question the main text leaves open: GroupDRO reaches a comparable gap
+($\SpGroupdroAPn$) only by collapsing to $\SpGroupdroBalAccn$ balanced
+accuracy, but that is a fact about GroupDRO rather than a general price of low
+disparity: a loss penalty gets there at
+$\AbDerppLossPenaltyBalAccn$.
+
+Its accuracy backward transfer ($\AbDerppLossPenaltyAccBWTn$) is worse than
+Fair-DER++'s ($\SpFairderppAccBWTn$), but that gap comes from Fair-DER++'s replay
+coefficients, not its projection (Appendix~\ref{app:ctl_projection}).
+
+\paragraph{A loss penalty does better at matched accuracy.} With DER++'s coefficients,
+we pick the $\lambda$ with the lowest mean test gap among those whose mean balanced
+accuracy is within $0.005$ of the projection's. The pick uses the test split, so it
+locates a frontier point rather than a validated selection. At $\lambda=\RvPenSelLam$
+the penalty matches the projection's accuracy (\RvPenSelBalAcc{} against
+\RvProjDerppOnBalAccn). Its gap is lower on \RvPenSelAPWins{} of the \NSeedsSpuriousW{} seeds
+(\RvPenSelAP{} against \RvProjDerppOnAPn), and its retention is better (\RvPenSelRet{}
+against \RvProjDerppOnRetn; Table~\ref{tab:controls_penalty}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{\textbf{Loss penalty against the projection, same coefficients.} DER++ with
+$\lambda(\mathcal{L}_{\mathrm{worst}}-\mathcal{L}_{\mathrm{best}})$ added to its
+objective, at 15 values of $\lambda$, against Fair-DER++'s projection applied with DER++'s
+coefficients (last row). Mean~$\pm$~sd over ten seeds, scored on the test split, so the table
+traces a frontier rather than a validated selection.}
+\label{tab:controls_penalty}
+\begin{tabular}{lccc}
+\toprule
+$\lambda$ & BalAcc & $\Delta_{\mathrm{AP}}$ & Retention change \\
+\midrule
+\RvPenLamA & \RvPenABalAcc & \RvPenAAP & \RvPenARet \\
+\RvPenLamB & \RvPenBBalAcc & \RvPenBAP & \RvPenBRet \\
+\RvPenLamC & \RvPenCBalAcc & \RvPenCAP & \RvPenCRet \\
+\RvPenLamD & \RvPenDBalAcc & \RvPenDAP & \RvPenDRet \\
+\RvPenLamE & \RvPenEBalAcc & \RvPenEAP & \RvPenERet \\
+\RvPenLamF & \RvPenFBalAcc & \RvPenFAP & \RvPenFRet \\
+\RvPenLamG & \RvPenGBalAcc & \RvPenGAP & \RvPenGRet \\
+\RvPenLamH & \RvPenHBalAcc & \RvPenHAP & \RvPenHRet \\
+\RvPenLamI & \RvPenIBalAcc & \RvPenIAP & \RvPenIRet \\
+\RvPenLamJ & \RvPenJBalAcc & \RvPenJAP & \RvPenJRet \\
+\RvPenLamK & \RvPenKBalAcc & \RvPenKAP & \RvPenKRet \\
+\RvPenLamL & \RvPenLBalAcc & \RvPenLAP & \RvPenLRet \\
+\RvPenLamM & \RvPenMBalAcc & \RvPenMAP & \RvPenMRet \\
+\RvPenLamN & \RvPenNBalAcc & \RvPenNAP & \RvPenNRet \\
+\RvPenLamO & \RvPenOBalAcc & \RvPenOAP & \RvPenORet \\
+\midrule
+projection & \RvProjDerppOnBalAcc & \RvProjDerppOnAP & \RvProjDerppOnRet \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tuned, the penalty trades accuracy for a lower gap.} We tuned $\lambda$
+alone with 15 Optuna trials on $Q_{\mathrm{val}}$ (Eq.~\ref{eq:tuning_objective}),
+keeping DER++'s replay coefficients, and selected $\lambda=\RvTunedLam$. Fair-DER++
+searched four coefficients on the same budget, so the comparison gives it more
+tuning freedom. Against the projection at the same replay coefficients, the tuned
+penalty lowers the gap on \RvTunedVsProjAPLower{} of the \NSeedsSpuriousW{} seeds
+(mean difference $\RvTunedVsProjAPDiff$) and improves retention on
+\RvTunedVsProjRetHigher{} ($\RvTunedVsProjRetDiff$), but loses balanced accuracy on
+\RvTunedVsProjBalAccLower{} ($\RvTunedVsProjBalAccDiff$; Table~\ref{tab:controls_tuned}).
+With DER++'s replay coefficients tuned together with $\lambda$ (15 trials over
+three parameters, against 15 over two for DER++ and over four for Fair-DER++),
+the penalty still trades accuracy for a lower gap. Against Fair-DER++ it has a
+lower gap on \RvJointVsFairDerppAPLower{} of the $\NSeedsSpurious$ seeds (mean
+difference $\RvJointVsFairDerppAPDiff$) and better retention on
+\RvJointVsFairDerppRetHigher{} ($\RvJointVsFairDerppRetDiff$), but lower balanced
+accuracy on \RvJointVsFairDerppBalAccLower{} ($\RvJointVsFairDerppBalAccDiff$).
+Against DER++ it lowers the gap on \RvJointVsDerppAPLower{}
+($\RvJointVsDerppAPDiff$) at lower accuracy on \RvJointVsDerppBalAccLower{}
+($\RvJointVsDerppBalAccDiff$). Neither the penalty nor the projection dominates:
+they sit at different points of the trade-off.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{\textbf{A tuned loss penalty lowers the gap further but costs accuracy.}
+The penalty's $\lambda$ is tuned alone on the validation objective with 15 trials, with
+DER++'s replay coefficients fixed; the jointly tuned penalty searches those two
+coefficients with $\lambda$ ($\alpha_r=\RvJointAlpha$, $\beta_r=\RvJointBeta$), and Fair-DER++
+four coefficients, on the same budget. The projection row is
+Table~\ref{tab:controls_projection}'s, at DER++'s
+coefficients. Mean~$\pm$~sd over \NSeedsSpuriousW{} seeds; negative retention change
+is worse.}
+\label{tab:controls_tuned}
+\begin{tabular}{lccc}
+\toprule
+Arm & BalAcc & $\Delta_{\mathrm{AP}}$ & Retention change \\
+\midrule
+DER++ & \RvTunedDerppBalAcc & \RvTunedDerppAP & \RvTunedDerppRet \\
+DER++ + projection & \RvProjDerppOnBalAcc & \RvProjDerppOnAP & \RvProjDerppOnRet \\
+DER++ + tuned penalty ($\lambda=\RvTunedLam$) & \RvTunedPenBalAcc & \RvTunedPenAP & \RvTunedPenRet \\
+DER++ + jointly tuned penalty ($\lambda=\RvJointLam$) & \RvJointPenBalAcc & \RvJointPenAP & \RvJointPenRet \\
+Fair-DER++ & \RvTunedFairDerppBalAcc & \RvTunedFairDerppAP & \RvTunedFairDerppRet \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On Spurious Shift the projection does not beat a penalty, tuned or not, so
+the case for studying it rests on two properties, not on that comparison. First,
+it leaves the objective alone. It needs only a disparity gradient, so it composes
+with training objectives that cannot be edited (a third-party or frozen loss, or a
+replay objective already carrying its own distillation terms), at one extra
+backward pass per step, a fixed ratio to the backbone's training cost
+(Appendix~\ref{app:runtime}). A penalty weight has to be inserted into the loss
+and re-selected per benchmark. Second, the margin $\varepsilon_t$ is a per-step
+quantity that adapts to the gap actually observed (Eq.~\ref{eq:eps}), and whether
+each step met it can be measured (Sec.~\ref{sec:theory_scope}); $\lambda$ is one
+global constant for the whole sequence. Neither property guards against the
+surrogate itself: both methods act on the same loss gap, so where it stops
+tracking the reported metric (Sec.~\ref{sec:surrogate}), both optimize the wrong
+quantity. Nor has either property yet paid off in results: on Bias in Bios the
+projections do not beat ordinary replay (Sec.~\ref{sec:constraint}).
+
+\subsection{Uniform vs.\ Group-Stratified Memory}
+\label{app:memory_ablation}
+Because our episodic memory stratifies by group (Appendix~\ref{app:memory}), a
+natural concern is that the fairness gains come from the buffer composition
+rather than the projection. Re-running FAIR-GEM and Fair-DER++ with uniform
+(unstratified) sampling at the same budget yields FAIR-GEM
+$\AbFairGemUniformMemoryBalAccn\pm\AbFairGemUniformMemoryBalAccsd$ BalAcc/$\AbFairGemUniformMemoryAPn\pm\AbFairGemUniformMemoryAPsd$ AP and
+Fair-DER++ $\AbFairDerppUniformMemoryBalAccn\pm\AbFairDerppUniformMemoryBalAccsd$/$\AbFairDerppUniformMemoryAPn\pm\AbFairDerppUniformMemoryAPsd$,
+overlapping the full-method seed variation.
+
+\subsection{Normalization Study}
+\label{app:norm}
+Because BatchNorm can couple examples across groups, we separately compare four
+normalization protocols, retuning every tunable method within each condition
+and evaluating \NSeedsNormW{} seeds. The safety methods remain effective under
+LayerNorm, which has no batch coupling or running statistics: FAIR-GEM obtains
+$\NrmLayernormFairgemBalAccn\pm\NrmLayernormFairgemBalAccsd$
+BalAcc/$\NrmLayernormFairgemAPn\pm\NrmLayernormFairgemAPsd$ AP and Fair-DER++
+$\NrmLayernormFairderppBalAccn\pm\NrmLayernormFairderppBalAccsd$/$\NrmLayernormFairderppAPn\pm\NrmLayernormFairderppAPsd$.
+Performance varies substantially across BatchNorm handling (FAIR-GEM's gap
+spans $\NrmSpreadFairgemLo$--$\NrmSpreadFairgemHi$ and Fair-DER++'s
+$\NrmSpreadFairderppLo$--$\NrmSpreadFairderppHi$ across the four
+conditions), so normalization is a genuine protocol choice rather than a hidden
+invariant. Each condition is retuned independently and the study is not pooled
+with the main campaign, though it now runs at the same \NSeedsSpuriousW{}-seed
+budget.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{spurious_normalization.pdf}
+  \caption{\textbf{Normalization ablation on Spurious Shift.} Each condition
+  is tuned independently; whiskers are $\pm1$ SD over \NSeedsNormW{} seeds. The method
+  does not require BatchNorm coupling, but fairness and retention depend on how
+  auxiliary passes handle normalization state.}
+  \label{fig:norm}
+\end{figure}
+
+\subsection{SGD and Post-Adam Variants: Realized-Step Alignment}
+\label{app:sgd}
+Under AdamW the norm-matched effective descent direction satisfies the projected
+disparity half-space on only $\RealizedLoPct$--$\RealizedHiPct$\% of sampled steps
+(Sec.~\ref{sec:theory_scope}). Projecting the step AdamW takes, rather than the
+gradient, satisfies it on every sampled step (below).
+With plain SGD (no momentum or weight decay),
+$-\Delta\theta$ is parallel to $\tilde g$, making the disparity-half-space
+condition hold whenever it holds for $\tilde g$, up to numerical tolerance.
+With learning rates tuned independently for the SGD
+arms ($3.0{\times}10^{-3}$ for FAIR-GEM, $2.3{\times}10^{-2}$ for Fair-DER++),
+Spurious Shift results over this arm's own \NSeedsSensitivityW{}-seed budget are:
+FAIR-GEM-SGD BalAcc $\SnFairGemSgdProjBalAccn\pm\SnFairGemSgdProjBalAccsd$,
+$\DAP=\SnFairGemSgdProjAPn\pm\SnFairGemSgdProjAPsd$ (vs.\ $\SpFairgemBalAccn$/$\SpFairgemAPn$ under AdamW);
+Fair-DER++-SGD $\SnFairDerppSgdProjBalAccn\pm\SnFairDerppSgdProjBalAccsd$, $\SnFairDerppSgdProjAPn\pm\SnFairDerppSgdProjAPsd$ (vs.\
+$\SpFairderppBalAccn$/$\SpFairderppAPn$). The
+low-disparity FAIR-GEM behavior therefore persists without adaptive
+preconditioning; Fair-DER++ changes little in gap while losing some accuracy.
+FAIR-GEM-SGD's AP gap is numerically close to FSW's $\SpFswAPn\pm\SpFswAPsd$: the
+observed difference is $\PermSgdFswAPD$ and an exact paired permutation test over
+the same \NSeedsSpuriousW{} seeds gives $p=\PermSgdFswAPP$, so the two are
+indistinguishable at this budget rather than merely close.
+
+\paragraph{Projecting the step AdamW takes enforces the constraint.} The
+post-Adam arms apply the projection to the realized step rather than to the raw
+gradient. They reuse the released arms' margins without tuning, so we read them as
+a diagnostic, not as new methods. The realized step then satisfies the half-space on
+every sampled step, where the released arms satisfy it on a minority, close to the
+rates of Section~\ref{sec:theory_scope} (Table~\ref{tab:controls_post}). The gap falls
+on \RvPostFairGemVsAPLower{} and \RvPostFairDerppVsAPLower{} of the
+\NSeedsSpuriousW{} seeds for FAIR-GEM and Fair-DER++ (mean differences
+$\RvPostFairGemVsAPDiff$ and $\RvPostFairDerppVsAPDiff$). FAIR-GEM pays for it in
+accuracy and retention, on \RvPostFairGemVsBalAccLower{} and
+\RvPostFairGemVsRetLower{} seeds. Fair-DER++'s accuracy does not move on average
+($\RvPostFairDerppVsBalAccDiff$) and its retention improves on
+\RvPostFairDerppVsRetHigher{}. Re-tuning the post-Adam arms for themselves, on
+the released arms' budget of 15 trials, removes the caveat that their margins were
+tuned for the pre-Adam variant. It moves each arm along the trade-off but does not
+bring balanced accuracy back to the released arms' level: against them, accuracy
+is lower on \RvPostTunedFairGemVsRelBalAccLower{} and
+\RvPostTunedFairDerppVsRelBalAccLower{} seeds (mean differences
+$\RvPostTunedFairGemVsRelBalAccDiff$ and $\RvPostTunedFairDerppVsRelBalAccDiff$)
+and the gap on \RvPostTunedFairGemVsRelAPLower{} and
+\RvPostTunedFairDerppVsRelAPLower{} ($\RvPostTunedFairGemVsRelAPDiff$ and
+$\RvPostTunedFairDerppVsRelAPDiff$). Against the untuned post-Adam arms, re-tuned
+FAIR-GEM regains accuracy and retention on
+\RvPostTunedFairGemVsUntunedBalAccHigher{} and
+\RvPostTunedFairGemVsUntunedRetHigher{} seeds with its gap nearly unchanged
+($\RvPostTunedFairGemVsUntunedAPDiff$), while re-tuned Fair-DER++ gives up
+accuracy on \RvPostTunedFairDerppVsUntunedBalAccLower{}
+($\RvPostTunedFairDerppVsUntunedBalAccDiff$) for a lower gap and better retention
+on \RvPostTunedFairDerppVsUntunedAPLower{} and
+\RvPostTunedFairDerppVsUntunedRetHigher{}. Three tuned values sit near the top of
+their search ranges (FAIR-GEM's post-Adam $\alpha$, Fair-DER++'s post-Adam
+$\alpha_r$ and the jointly tuned penalty's $\beta_r$); with 15 trials, the range
+may be what limits them.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{\textbf{Projecting the realized step puts every step in the half-space.}
+Post-Adam arms project the step AdamW takes. The untuned ones reuse the released
+margins, so they are a diagnostic; the re-tuned rows search each arm's space again
+for the post-Adam variant on the released arms' budget of 15 trials (FAIR-GEM
+$\alpha=\RvPostTunedFairGemAlpha$, $\beta=\RvPostTunedFairGemBeta$; Fair-DER++
+$\alpha_r=\RvPostTunedFairDerppAlpha$, $\beta_r=\RvPostTunedFairDerppBeta$,
+$\varepsilon_\alpha=\RvPostTunedFairDerppEpsAlpha$, $\varepsilon_\beta=\RvPostTunedFairDerppEpsBeta$).
+The last column is the share of sampled steps whose
+realized update satisfies the disparity half-space. Mean~$\pm$~sd over
+\NSeedsSpuriousW{} seeds.}
+\label{tab:controls_post}
+\begin{tabular}{lcccc}
+\toprule
+Arm & BalAcc & $\Delta_{\mathrm{AP}}$ & Retention change & Steps in half-space \\
+\midrule
+FAIR-GEM, released & \RvPostFairGemBalAcc & \RvPostFairGemAP & \RvPostFairGemRet & \RvPostFairGemRealized \\
+FAIR-GEM, post-Adam & \RvPostFairGemPostBalAcc & \RvPostFairGemPostAP & \RvPostFairGemPostRet & \RvPostFairGemPostRealized \\
+FAIR-GEM, post-Adam re-tuned & \RvPostTunedFairGemBalAcc & \RvPostTunedFairGemAP & \RvPostTunedFairGemRet & \RvPostTunedFairGemRealized \\
+Fair-DER++, released & \RvPostFairDerppBalAcc & \RvPostFairDerppAP & \RvPostFairDerppRet & \RvPostFairDerppRealized \\
+Fair-DER++, post-Adam & \RvPostFairDerppPostBalAcc & \RvPostFairDerppPostAP & \RvPostFairDerppPostRet & \RvPostFairDerppPostRealized \\
+Fair-DER++, post-Adam re-tuned & \RvPostTunedFairDerppBalAcc & \RvPostTunedFairDerppAP & \RvPostTunedFairDerppRet & \RvPostTunedFairDerppRealized \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Projection-Cycle and Buffer-Size Sensitivity}
+\label{app:sensitivity}
+FAIR-GEM's alternating projection defaults to 15 cycles. Sweeping
+$\{1,3,5,15,30\}$ over this arm's own \NSeedsSensitivityW{} seeds, a single cycle
+gives low accuracy ($\SnFairGemCyclesOneBalAccn\pm\SnFairGemCyclesOneBalAccsd$), while 3--30 cycles yield
+similar observed means with overlapping seed variation (BalAcc
+$\SnFairGemCyclesThreeBalAccn$--$\SnFairGemCyclesThreeZeroBalAccn$,
+$\DAP=\SnFairGemCyclesThreeZeroAPn$--$\SnFairGemCyclesFiveAPn$); the 15-cycle
+default ($\SpFairgemBalAccn\pm\SpFairgemBalAccsd$, $\DAP=\SpFairgemAPn\pm\SpFairgemAPsd$) lies within this range.
+Buffer-size controls at 200 and 1,600 samples/task run the same
+\NSeedsSensitivityW{} seeds as the main campaign, without retuning; the
+800-sample point is the \NSeedsSpuriousW{}-seed main result. Budgets are equal across methods within each
+setting. The comparison suggests that the fairness effect does not depend on the budget:
+Fair-DER++ $\DAP = \SnFairDerppMemTwoZeroZeroAPn/\SpFairderppAPn/\SnFairDerppMemOneSixZeroZeroAPn$
+and FAIR-GEM $\SnFairGemMemTwoZeroZeroAPn/\SpFairgemAPn/\SnFairGemMemOneSixZeroZeroAPn$ across the
+three budgets, while DER++ remains near $\SpDerppAPn$ at every size. These controls
+show that the observed fairness difference is not specific to the 800-example budget
+(\texttt{sensitivity\_summary.csv}).
+
+\subsection{Selection-Weight Sensitivity}
+\label{app:ctl_weights}
+Every method was selected at AP weight 0.75 in Eq.~\ref{eq:tuning_objective}; this
+control re-selects all nine at two other weights (Appendix~\ref{app:control_runs}).
+
+\paragraph{The projections' advantage survives other selection weights.} We
+re-tuned all nine methods at AP weights 0.25 and 1.5, 15 trials each, and tested
+them on the same seeds. At both weights both projections keep a lower test gap
+than their backbones on every seed: FAIR-GEM against A-GEM on \RvWLowGemLower{}
+and \RvWHighGemLower{} of \NSeedsSpuriousW{}, Fair-DER++ against DER++ on
+\RvWLowDerLower{} and \RvWHighDerLower{}. Kendall's $\tau$ between each weight's
+nine-method ranking by test gap and the ranking at 0.75 is \RvWLowTau{} at 0.25
+and \RvWHighTau{} at 1.5 ($\tau_a$; there are no ties). The 0.75 ranking is the
+released run's, not a re-run, and a re-run moves it slightly (Fair-DER++'s gap
+is \RvTunedFairDerppAP{} in Table~\ref{tab:controls_tuned} against
+\SpFairderppAP{} in Table~\ref{tab:spurious}). Joint retraining, fine-tuning and
+A-GEM tune nothing that depends on the weight, so their gaps are identical at 0.25
+and 1.5 and differ from the released column only as a re-run does
+(Table~\ref{tab:controls_weights}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{\textbf{Test accuracy-parity gap when every method is re-tuned at another
+selection weight.} The weight multiplies $\Delta_{\mathrm{AP}}$ in
+Eq.~\ref{eq:tuning_objective}; 0.75 is the released run. Kendall's $\tau$ against the
+0.75 ranking is \RvWLowTau{} at 0.25 and \RvWHighTau{} at 1.5. Mean~$\pm$~sd over
+\NSeedsSpuriousW{} seeds.}
+\label{tab:controls_weights}
+\begin{tabular}{lccc}
+\toprule
+Method & weight 0.25 & weight 0.75 (released) & weight 1.5 \\
+\midrule
+Joint retrain $\dagger$ & \RvWLowJointAP & \SpJointAP & \RvWHighJointAP \\
+Fine-tune & \RvWLowFinetuneAP & \SpFinetuneAP & \RvWHighFinetuneAP \\
+A-GEM & \RvWLowAgemAP & \SpAgemAP & \RvWHighAgemAP \\
+DER++ & \RvWLowDerppAP & \SpDerppAP & \RvWHighDerppAP \\
+GroupDRO & \RvWLowDroAP & \SpGroupdroAP & \RvWHighDroAP \\
+FaIRL-insp. & \RvWLowFairlAP & \SpFairlAP & \RvWHighFairlAP \\
+FSW & \RvWLowFswAP & \SpFswAP & \RvWHighFswAP \\
+FAIR-GEM $\star$ & \RvWLowFairGemAP & \SpFairgemAP & \RvWHighFairGemAP \\
+Fair-DER++ $\star$ & \RvWLowFairDerppAP & \SpFairderppAP & \RvWHighFairDerppAP \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Trade-off Sweep}
+\label{app:tradeoff}
+Figure~\ref{fig:tradeoff} sweeps each method's fairness control around its selected value.
+\input{sections/fig-tradeoff}
+
+\subsection{Surrogate-Alignment Scatter Plots}
+\label{app:surrogate_figures}
+Figures~\ref{fig:surrogate_spurious} and~\ref{fig:surrogate_bios} plot each loss gap against the
+reported gaps, one point per method, seed and task.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{spurious_surrogate_alignment.pdf}
+  \caption{\textbf{Spurious Shift surrogate alignment.} The unconditional and
+  label-conditioned loss gaps track AP and EO, but not DP. The CSV reports pooled
+  method--seed cluster-bootstrap confidence intervals and the range of
+  method-specific correlations.}
+  \label{fig:surrogate_spurious}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{bios_surrogate_alignment.pdf}
+  \caption{\textbf{Bias in Bios surrogate alignment for non-collapsed heads.}
+  Label conditioning strengthens the relationship with EO/TPR, while DP
+  remains less consistently aligned. The subset contains five methods and
+  $n=\RhoBiNdUncondEoWithinN$ method--seed--task cells over \NSeedsBiosW{} seeds.}
+  \label{fig:surrogate_bios}
+\end{figure}
+
+
+\section{Limitations and Code}
+\label{app:sec_limits}
+What this study does not show, and where its code and results are.
+
+\subsection{Limitations in Detail}
+\label{app:limitations}
+Our projection provides a per-step constraint on the linearized group-loss
+disparity; it does not imply convergence to a globally optimal fair predictor
+or guaranteed improvement in a non-differentiable fairness metric. Under
+adaptive preconditioning, the norm-matched effective descent direction
+satisfies the constraint only partially on diagnostic updates sampled every
+fourth step (Sec.~\ref{sec:theory_scope}). The $\max/\min$ surrogate is
+non-smooth at ties; automatic differentiation follows the currently selected
+extremal groups. In the recorded diagnostic steps, the worst-group identity
+switches on average in \DiagSwitchSpuriousLo--\DiagSwitchSpuriousHi\% of transitions on Spurious Shift and \DiagSwitchBiosLo--\DiagSwitchBiosHi\%
+on Bias in Bios. The code exposes EMA ranking as a pilot option, but we have not
+conducted a controlled multi-seed outcome study of temporal smoothing.
+Each replay method stores 800 examples per past task, so total memory grows with
+the sequence. A fixed total budget split across more tasks could retain less per
+task and change the retention behavior we report. Model selection scores the
+accuracy-parity gap while the Bias in Bios conclusions use equalized odds, so an
+objective built on equalized odds could select different operating points there.
+Although $\max/\min$ accepts $G>2$ joint intersectional groups, per-cell
+estimates become sparse; our experiments use a binary attribute, and the
+25-class estimator noise suggests that conditioning and variance control
+matter. Replay uses capacity 800 (realized 799) per task in the main study; a
+\NSeedsSensitivityW{}-seed Spurious Shift control covers 200 and 1,600 examples
+without retuning, but analogous Bias in Bios scaling remains untested. The
+Bias in Bios token budget is the reference loader's 32 and discards most of each
+biography; Appendix~\ref{app:bios} quantifies it and explains why the direction
+of the readout result should survive a larger budget while its magnitude may not.
+At 128 tokens, not re-tuned, the collapse and the Fair-DER++ conclusion hold
+(Appendix~\ref{app:bios_controls}). The full readout comparison was not rerun.
+Partially observed or noisy attributes and larger-scale adaptation remain future
+work.
+
+\subsection{Code}
+Code, per-seed results, and the audit artifacts (tuning manifest, runtime table, surrogate-alignment CSVs) are available at \CodeURL.

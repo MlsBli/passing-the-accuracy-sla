@@ -1,0 +1,21 @@
+benchmark,row_type,seed,task,epochs,total_samples,kept_frac_mean,kept_frac_min,kept_frac_max,kept_frac_last,mean_w_s0,mean_w_s1,fsw_seconds_mean,fsw_seconds_std,reference_method,reference_seconds_mean,fsw_over_reference,note
+bios,runtime_ratio,,,,,,,,,,,115.336,4.980,joint_retrain,318.445,0.362,wall-clock mean from runtime_summary.csv
+bios,runtime_ratio,,,,,,,,,,,115.336,4.980,finetune,72.761,1.585,wall-clock mean from runtime_summary.csv
+bios,runtime_ratio,,,,,,,,,,,115.336,4.980,agem,118.784,0.971,wall-clock mean from runtime_summary.csv
+bios,runtime_ratio,,,,,,,,,,,115.336,4.980,derpp,162.264,0.711,wall-clock mean from runtime_summary.csv
+bios,runtime_ratio,,,,,,,,,,,115.336,4.980,group_dro,75.814,1.521,wall-clock mean from runtime_summary.csv
+bios,runtime_ratio,,,,,,,,,,,115.336,4.980,fairl,137.010,0.842,wall-clock mean from runtime_summary.csv
+bios,runtime_ratio,,,,,,,,,,,115.336,4.980,fair_gem,218.202,0.529,wall-clock mean from runtime_summary.csv
+bios,runtime_ratio,,,,,,,,,,,115.336,4.980,fair_derpp,240.567,0.479,wall-clock mean from runtime_summary.csv
+bios,weight_task,0,1,2,45135,0.415764,0.220583,0.610945,0.220583,0.455618,0.384017,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,0,2,2,21728,0.638508,0.302375,0.974641,0.302375,0.660273,0.612220,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,0,3,2,13753,0.754999,0.509998,1.000000,0.509998,0.711546,0.841060,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,0,4,2,5566,0.997934,0.995868,1.000000,0.995868,0.998243,0.997537,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,1,1,2,45135,0.449197,0.297574,0.600820,0.297574,0.441602,0.455137,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,1,2,2,21728,0.838848,0.677697,1.000000,0.677697,0.829225,0.850299,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,1,3,2,13753,0.811677,0.623355,1.000000,0.623355,0.774415,0.885598,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,1,4,2,5566,0.997036,0.994071,1.000000,0.994071,0.996006,0.998358,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,2,1,2,45135,0.469292,0.322366,0.616218,0.322366,0.535187,0.416868,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,2,2,2,21728,0.713434,0.449098,0.977771,0.449098,0.723550,0.701190,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,2,3,2,13753,0.769396,0.538864,0.999927,0.538864,0.732725,0.842095,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted
+bios,weight_task,2,4,2,5566,0.995958,0.991915,1.000000,0.991915,0.997125,0.994458,,,,,,one LP weight solve per epoch; task 0 has no memory and is unweighted

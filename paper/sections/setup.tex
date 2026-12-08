@@ -1,0 +1,66 @@
+\section{Benchmarks, Methods and Training}
+\label{sec:dataset}
+
+\paragraph{Spurious Shift.}
+To disentangle fairness forgetting from accuracy forgetting, we built
+Spurious Shift, a sequence of six binary
+classification tasks on 20-dimensional tabular data with 4{,}000 training
+examples per task. The groups are imbalanced ($80\%$ majority, $20\%$ minority)
+and labels are balanced within each group, so any disparity comes from the
+model rather than from base rates. The feature which is initially predictive of the label 
+swaps with a previously uncorrelated feature at task~3, which tests ordinary forgetting. Separately, we test
+fairness forgetting through a third feature. This feature is positively correlated with the label for the majority, but negatively correlated
+for the minority, and it becomes more predictive with every task. Since this ``demographic shortcut''
+occupies its own coordinate with independent noise, we are able to separately test fairness forgetting
+from overall accuracy forgetting. Appendix~\ref{app:spurious} gives the
+generating process and Table~\ref{tab:schedule} the task schedule.
+
+\paragraph{Bias in Bios.}
+To test whether the findings hold on real text, we use Bias in Bios
+\citep{dearteaga2019bias}, a corpus of online biographies labeled with
+profession and with gender as recorded in the dataset, which is binary. We use
+the \texttt{hard\_text} field, from which names and locations have been removed.
+Following earlier continual-learning work
+\citep{roychowdhury2023sustaining, park2026fsw}, we sort the 25 most frequent
+professions by training-set frequency and split them into five tasks of five
+professions each. Each method fine-tunes pretrained \texttt{bert-base-uncased}
+with a three-layer classification head, on inputs truncated to 32 tokens (the
+reference loader's setting, which truncates $\TruncPctThreeTwo$\% of
+biographies; Appendix~\ref{app:bios_preprocessing}). Unlike Spurious Shift,
+this benchmark mixes several effects: a growing label space, imbalanced classes,
+and professions whose gender mix differs. It is therefore useful in determining 
+whether these findings generalize to complex, real-world data.
+
+\paragraph{Methods.}
+We compare nine methods under one memory budget. The seven baselines are
+\textbf{joint retraining} on all data seen so far, an upper reference for
+accuracy marked $\dagger$; \textbf{fine-tuning} with no mitigation; the continual
+learners \textbf{A-GEM} \citep{chaudhry2019efficient} and \textbf{DER++}
+\citep{buzzega2020dark}; the static fairness methods \textbf{GroupDRO}
+\citep{sagawa2020distributionally} and a \textbf{FaIRL-inspired} adversarial
+variant \citep{roychowdhury2023sustaining}; and \textbf{FSW}
+\citep{park2026fsw}, the closest fairness-aware continual learner, which
+reweights current-task samples by solving a linear program once per epoch. Our
+two methods, \textbf{FAIR-GEM} and \textbf{Fair-DER++}, are defined in
+Section~\ref{sec:constraint}. Appendix~\ref{app:baselines} describes each
+baseline and how we adapted FSW to the domain-incremental benchmark.
+
+\paragraph{Training and tuning.}
+\label{sec:setup}
+Each replay method keeps an episodic memory of 800 examples per past task,
+stratified by group (Appendix~\ref{app:memory}). Methods with free parameters are
+tuned with Optuna on validation data only. Each trial runs the full sequence
+and is scored by
+\begin{equation}
+  Q_{\mathrm{val}}=\frac{1}{T}\sum_{t=1}^{T}
+  \bigl(\mathrm{BalAcc}_{\mathrm{val},t}-0.75\,\Delta_{\mathrm{AP,val},t}\bigr),
+  \label{eq:tuning_objective}
+\end{equation}
+with the same 0.75 weight for every method (see Appendix~\ref{app:ctl_weights} for ablations).
+Bias in Bios uses 20 trials per
+method and at most 10k training examples per task; Spurious Shift uses 15
+trials and all of its data. On Spurious Shift every method shares a three-layer
+MLP trained with AdamW; on Bias in Bios the BERT learning rate is tuned per
+method and training runs two epochs per task. All results are means and
+standard deviations over \NSeedsSpuriousW{} seeds on both benchmarks.
+See Appendix~\ref{app:hyperparams} for hyperparameter settings.

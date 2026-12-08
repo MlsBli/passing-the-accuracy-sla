@@ -1,0 +1,109 @@
+%% Included in the appendix, after the bibliography.
+%%
+%% The NeurIPS Paper Checklist is a main-track requirement the workshop does not
+%% ask for. The appendix is outside the page limit, so it costs nothing there.
+%%
+%% MAINTENANCE HAZARD: nothing regenerates this file, and its answers are prose
+%% about the campaign rather than macros. Item 7 has already gone stale once --
+%% it asserted "we do not report formal hypothesis tests" after exact paired
+%% permutation p-values had reached every abstract. Re-read it against the
+%% results whenever the campaign changes.
+\section*{NeurIPS Paper Checklist}
+% The official macros omit trailing interword space when the optional note is empty.
+\renewcommand{\answerYes}[1][]{\textcolor{blue}{[Yes]#1}\ }
+\renewcommand{\answerNo}[1][]{\textcolor{orange}{[No]#1}\ }
+\renewcommand{\answerNA}[1][]{\textcolor{gray}{[N/A]#1}\ }
+
+\begin{enumerate}
+\item \textbf{Claims.} \answerYes[]{The abstract and introduction claim (i) a
+$\sim$4$\times$ backbone-relative disparity reduction with the highest observed
+accuracy retention and worst-group accuracy on Spurious Shift, (ii) competitive
+deployed utility but no EO improvement over DER++ on Bias in Bios, and (iii)
+empirical surrogate validation and scoped per-step
+theory; each maps to Tables~\ref{tab:spurious} and \ref{tab:bios},
+Section~\ref{sec:constraint}.}
+
+\item \textbf{Limitations.} \answerYes[]{A dedicated Limitations paragraph
+covers the per-step-only scope of the theory, the AdamW realized-step
+gap with measured rates, multi-group/intersectional estimator sparsity, and the
+binary-attribute scope of the experiments.}
+
+\item \textbf{Theory, assumptions, proofs.} \answerYes[]{The cancellation
+proposition states its expectation-level assumption with proof
+(Appendix~\ref{app:cancellation}); the single-half-space projection is derived
+and the dual cyclic feasibility procedure is documented in
+Appendix~\ref{app:cyclic_projection}; Sec.~\ref{sec:theory_scope} states the
+exact/local/non-claim tiers explicitly, including what is not
+guaranteed.}
+
+\item \textbf{Reproducibility.} \answerYes[]{Reported hyperparameters
+(Appendix~\ref{app:hyperparams}) match the frozen configurations shipped with
+the code. The Bias in Bios manifest covers all nine methods, and the Spurious
+Shift manifest includes a completed equal-budget FSW study. Runs are seeded, and
+per-seed artifacts and audit scripts (tuning-version
+tripwires, memory-parity assertions, preflight config checks) are in the code
+repository (\CodeURL).}
+
+\item \textbf{Open access to data and code.} \answerYes[]{Code,
+configs, per-seed results, and the Spurious Shift generator are at \CodeURL;
+Bias in Bios is a public benchmark auto-downloaded from its public host.}
+
+\item \textbf{Experimental details.} \answerYes[]{Architectures, optimizers,
+schedules, memory budgets, tuning objective/budget, and data splits are
+specified in Sec.~\ref{sec:dataset} and Appendices~\ref{app:memory},
+\ref{app:bios_preprocessing}, \ref{app:bert}, \ref{app:hyperparams}. Replay
+methods share the same configured 800-example memory capacity and equal
+realized allocations, asserted at runtime. Tuning
+budgets are disclosed separately for each benchmark.}
+
+\item \textbf{Statistical significance.} \answerYes[]{All main results are
+mean~$\pm$~sd over \NSeedsSpuriousW{} seeds (Spurious Shift) or \NSeedsBiosW{} seeds (Bias in Bios);
+summary and ablation figures report standard deviations, while heatmaps show
+cellwise seed variation. Correlation analyses report pooled method--seed
+cluster-bootstrap confidence intervals and method-specific/within-method
+statistics. Headline comparisons additionally carry exact two-sided paired
+permutation tests over all $2^n$ sign assignments, reported beside the
+attainable floor $2/2^n$ and beside Holm--Bonferroni values correcting for the
+$\PermNTests$ tests in the family (Appendix~\ref{app:multiplicity});
+comparisons we do not test are phrased as observed differences with seed
+variation.}
+
+\item \textbf{Compute resources.} \answerYes[]{Spurious Shift: CPU-only;
+recorded serial method times sum to \SpCampaignCpuHours{} CPU-hours for
+the \NSeedsSpuriousW{}-seed main campaign, excluding ablations. That figure is
+environment-specific: an earlier environment recorded roughly two orders of
+magnitude more time for FSW alone (Appendix~\ref{app:runtime}). Bias in Bios: a
+single H100 80GB; recorded training wall-clock for the
+\NSeedsBiosW{}-seed sweep sums to \BiCampaignGpuHours{} GPU-hours across all
+methods, with model selection (9 methods $\times$ 20 trials) and the post-hoc
+readout and probe stages additional. Per-method wall-clock tables ship with the
+code (Appendix~\ref{app:runtime}).}
+
+\item \textbf{Code of ethics.} \answerYes[]{The research conforms to the
+NeurIPS Code of Ethics; it studies fairness preservation using public,
+de-identified data.}
+
+\item \textbf{Broader impacts.} \answerYes[]{The work targets a positive
+societal impact (preserving group fairness under continual deployment); we note
+that group-level constraints require training-time access to sensitive
+attributes, which carries its own governance obligations, and that reduced
+average disparity does not certify individual-level fairness (Introduction and
+Conclusion/Limitations).}
+
+\item \textbf{Safeguards.} \answerNA[]{No models or data with high misuse risk
+are released.}
+
+\item \textbf{Licenses for existing assets.} \answerYes[]{Bias in Bios
+\citep{dearteaga2019bias} is used via its public distribution with personal
+identifiers scrubbed (\texttt{hard\_text}); BERT-base is Apache-2.0; both are
+cited.}
+
+\item \textbf{New assets.} \answerYes[]{The Spurious Shift benchmark generator
+and all method implementations are released with documentation and the exact
+generating process (Appendix~\ref{app:spurious}).}
+
+\item \textbf{Crowdsourcing and human subjects.} \answerNA[]{No crowdsourcing
+or human-subject research.}
+
+\item \textbf{IRB approvals.} \answerNA[]{Not applicable.}
+\end{enumerate}

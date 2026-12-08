@@ -1,0 +1,55 @@
+\section{Failure 2: Model Collapse Drives Disparity Down}
+\label{sec:collapse}
+
+On Bias in Bios the failure mode reverses. While the accuracy monitor fires, the
+disparity monitor indicates that broken models are the fairest. 
+
+Since Bias in Bios is class-incremental, each task adds five professions to a shared 
+softmax head, biasing the model toward the newest classes. Four methods (fine-tuning, A-GEM, 
+GroupDRO and FAIR-GEM) end up predicting only the newest classes, indicated by their balanced
+accuracy score near $5/25=0.20$ (Table~\ref{tab:bios}). However, their equalized-odds gaps are at most
+$\CollapseMaxEO$, against $\BiDerppHeadEOn$ for DER++ and $\BiJointHeadEOn$ for
+joint retraining (Figure~\ref{fig:collapse}). On pure score, the disparity
+monitor would designate these methods as the fairest models evaluated. Further testing
+with a longer biography token length (128) still led all four methods to collapse (Appendix~\ref{app:bios_controls}).
+As Section~\ref{sec:monitors} predicts, when the vast majority of the professions are never predicted
+the groups barely differ, driving fairness differences to zero. 
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\linewidth]{bios_collapse_artifact.pdf}
+  \caption{\textbf{Deployed-head equalized-odds gap against balanced accuracy on
+  Bias in Bios.} Means over \NSeedsBiosW{} seeds with $\pm1$~SD. The methods
+  with the smallest gaps are the ones that have stopped working: their heads
+  predict only the five newest professions. The shaded region lies below the
+  $0.5$ accuracy floor, under which Table~\ref{tab:bios} omits the deployed-head
+  gap.}
+  \label{fig:collapse}
+\end{figure}
+
+One hypothesis is that collapse results from the biased head while encoder representations 
+remain intact. We probed this by refitting a linear head on each final encoder. 
+We take enough labeled examples from one half of the test stream to fill a replay buffer for refitting,
+then score the original and refit heads on the second half. We find the gaps from the collapsed 
+methods end up mirroring the gaps seen in non-collapsed methods: every one of the nine methods ends up with a refit 
+gap between $\BiTtbReplayEOLo$ and $\BiTtbReplayEOHi$, growing the collapsed methods' gaps
+$\BiTtbCollapsedEOFoldMin$--$\BiTtbCollapsedEOFoldMax$-fold (Table~\ref{tab:collapse_trace}). Although the encoders separate the 
+professions, they do so with about the same disparity whether or not the head collapsed. 
+Furthermore, the collapse is not caused by encoder drift. With BERT frozen, FAIR-GEM's head still
+falls to $\FrzFairgemHeadBalAccn$, and a head refit on its memory recovers
+$\FrzFairgemMemBalAccn$ (Appendix~\ref{app:frozen}). This matches the asymmetry
+between head and representation that \citet{lanzillotta2026heads} prove for
+accuracy. The fairness-specific consequence is that the head can hide a gap the
+representation still carries. Once the collapsed head is repaired, the disparity alarm will begin to fire.
+
+The two monitors are therefore not independent. Trusting a fairness monitor requires that accuracy
+has not collapsed. We suggest an accuracy floor as a baseline for trusting fairness results.
+Table~\ref{tab:bios} reports a deployed-head gap only for models
+above the $0.5$ floor. This result does not hinge on the exact cutoff, as any floor 
+between $\GateLo$ and $\GateHi$ admits the same set of $\GateNEligible$ continual learners. 
+The floor also separates the two cases in
+the lower left of Figure~\ref{fig:grid} (where the accuracy alarm fires but the 
+disparity alarm stays silent). While FAIR-GEM on Spurious Shift and the
+collapsed heads here both pair a firing accuracy monitor with a silent disparity
+monitor, their accuracy tells them apart: FAIR-GEM keeps
+$\SpFairgemBalAccn$ on a binary task, the collapsed heads $0.20$.

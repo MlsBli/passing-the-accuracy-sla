@@ -1,0 +1,121 @@
+{
+  "command": "python review_runs.py --root ~/clea-review-runs/phase3 --studies penalty_joint post_adam_tuned --aggregate",
+  "run_root": "~/clea-review-runs/phase3",
+  "jobs": 20,
+  "environments": [
+    {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "cpu": "Apple M2",
+      "git_commit": "d4ca00e3d2f5a4c3a8e68de5f5a00c46454d38bf",
+      "git_dirty": false,
+      "machine": "arm64",
+      "numpy": "2.4.6",
+      "numpy_blas": "accelerate",
+      "optuna": "4.9.0",
+      "platform": "macOS-26.2-arm64-arm-64bit",
+      "python": "3.11.15",
+      "sklearn": "1.9.1",
+      "torch": "2.8.0",
+      "torch_blas": "accelerate",
+      "torch_threads": 1
+    }
+  ],
+  "aggregated_on": {
+    "python": "3.11.15",
+    "torch": "2.8.0",
+    "numpy": "2.4.6",
+    "sklearn": "1.9.1",
+    "optuna": "4.9.0",
+    "machine": "arm64",
+    "platform": "macOS-26.2-arm64-arm-64bit",
+    "cpu": "Apple M2",
+    "torch_blas": "accelerate",
+    "numpy_blas": "accelerate",
+    "torch_threads": 4,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "git_commit": "d4ca00e3d2f5a4c3a8e68de5f5a00c46454d38bf",
+    "git_dirty": false
+  },
+  "cells": {
+    "penalty_joint/tuned": {
+      "knobs": {
+        "CLFAIR_TUNED": "~/clea-review-runs/phase3/penalty_joint/tuned/tuned.json"
+      },
+      "tuned": {
+        "PENALTY_JOINT_ALPHA": 0.2826593876307402,
+        "PENALTY_JOINT_BETA": 1.8817706124321478,
+        "PENALTY_JOINT_LAMBDA": 0.8566301930727163
+      },
+      "tune_command": "~/CL-Fairness-CLEA/.venv/bin/python tune.py --methods DER++-Penalty-joint --fresh --out-json ~/clea-review-runs/phase3/penalty_joint/tuned/tuned.json --db ~/clea-review-runs/phase3/penalty_joint/tuned/tune.db",
+      "sha256": {
+        "tuned.json": "e4ea82b11fb8b9b47584278bae229e6b7c0ca5a5265caaac37d62ef22fa859b3",
+        "tune.db": "3e1aca8710a62a0f6e19094c41b8bf0527fe66581b8e1d8d2a01cb7ad1c74427",
+        "tune__penalty_joint__tuned.log": "018c0300a2522168b2a0f21dd6691eb2a34da3a008dcceb73cf8d0eec53df222"
+      }
+    },
+    "post_adam_tuned/tuned": {
+      "knobs": {
+        "CLFAIR_STEP_DIAG": "1",
+        "CLFAIR_TUNED": "~/clea-review-runs/phase3/post_adam_tuned/tuned/tuned.json"
+      },
+      "tuned": {
+        "FAIRDERPP_POST_ALPHA": 1.7133973073691087,
+        "FAIRDERPP_POST_BETA": 0.3769722987056766,
+        "FAIRDERPP_POST_EPS_ALPHA": 0.3830899257220178,
+        "FAIRDERPP_POST_EPS_BETA": 3.3708728984497736,
+        "FAIRGEM_POST_ALPHA": 0.46624855871930293,
+        "FAIRGEM_POST_BETA": 3.6310193562699773
+      },
+      "tune_command": "~/CL-Fairness-CLEA/.venv/bin/python tune.py --methods FAIR-GEM-post,Fair-DER++-post --fresh --out-json ~/clea-review-runs/phase3/post_adam_tuned/tuned/tuned.json --db ~/clea-review-runs/phase3/post_adam_tuned/tuned/tune.db",
+      "sha256": {
+        "tuned.json": "7fab5f5a148ab18f9539cbf597caa4cd25eec91d426538db26ad03cf6ed35fd5",
+        "tune.db": "f00c1f812cda6638790bf9d612d034fb374412dbd791f940bf9c3549b7174db4",
+        "tune__post_adam_tuned__tuned.log": "5f76858238deb93371a347c03444b826b440e82d5703ddbbc1ed612ed900cba7"
+      }
+    }
+  },
+  "inputs": {
+    "penalty_joint/tuned/seed0.npz": "17143f2b0b78ad68a8de7ee1d09678aad698516a9458e4d7024c38a80b0729a1",
+    "penalty_joint/tuned/seed0.json": "4575ddbc513d0588b3ae6eab01090efbb734aa163b0fcbdb005ee5294384c128",
+    "penalty_joint/tuned/seed1.npz": "22bee9b349db9cb7422e70a9a4928fa930efb27c2c5af411745bf6657ebad880",
+    "penalty_joint/tuned/seed1.json": "5f03fd1f4c20d32b4261a674df68c5ed842c7b39263db1e10f791dc47778c0fe",
+    "penalty_joint/tuned/seed2.npz": "7ada00f992ba632962d8996686b63e65b3b776fa8341d8957d289ae4d8eec5e4",
+    "penalty_joint/tuned/seed2.json": "1c50f8a2778a7afce96198dbac8d30c4107fa56a25f49966c28b25b43ad026af",
+    "penalty_joint/tuned/seed3.npz": "b34ac34fb561f6ce6ad820a7d1ddb5c95bc761f6288aebeb627a961747f5bd72",
+    "penalty_joint/tuned/seed3.json": "579c4fa25355e3c19006923771ea9bde2438c95a2072659297cc4894f44dfc6c",
+    "penalty_joint/tuned/seed4.npz": "b37a0d6bce4aafd4e081e1c7fb54962301e93b7b740545607b1103b89ed76749",
+    "penalty_joint/tuned/seed4.json": "8fee02fcd707346195564c4833d19cd1d1c46ee83a2b3c6ced0c79b0b6e474c2",
+    "penalty_joint/tuned/seed5.npz": "f0310e66c5baa7c1e8c1e15b1bb9e4069600d33f00751e26f462d268177375a0",
+    "penalty_joint/tuned/seed5.json": "8152908975ce07ccb5ae0a7aea037b653cdb9f0d561b46e122690fabcaea1f07",
+    "penalty_joint/tuned/seed6.npz": "ffd6e6ed06da45993841effdf23e3d96d10b2e559e11e2fbf365e36b319a6b3d",
+    "penalty_joint/tuned/seed6.json": "30d091f7fd4c741fa7105078fcfebc186e875fbe3f8ed89747a54401bdec72ee",
+    "penalty_joint/tuned/seed7.npz": "e9606975c2ace67542ef548fc122fa509e93d360b442d5c990d4c156e68a59f6",
+    "penalty_joint/tuned/seed7.json": "c194e0687d900b07a6a87ec529ac031cd24030301c9ca72a3eb9e7bff10bac25",
+    "penalty_joint/tuned/seed8.npz": "1065cf05e2986ab65ccec42b4c1ba8e45ee83ebff7f75084c046c373cd6b0e9a",
+    "penalty_joint/tuned/seed8.json": "eb396050de48c27d1babf88423dc51da4c14dec4c588cc70a46e04aced69d40e",
+    "penalty_joint/tuned/seed9.npz": "50f8a1f28adca7bbdd8354f8eb18cfe7528daddd406fb746ba17be12eab683c6",
+    "penalty_joint/tuned/seed9.json": "a48b70eb2f213fb27a3830ef25d71d3c77a8f2957705eef3fa8dda4c7e31023c",
+    "post_adam_tuned/tuned/seed0.npz": "44191fbafffd9807286bb4868c0254dfb9d8f21fdc7b9c9db47237ac42cd3735",
+    "post_adam_tuned/tuned/seed0.json": "381b6f81b029b5eac65e8e008a7a9b1b8fe6417939332e0634c651383fac189c",
+    "post_adam_tuned/tuned/seed1.npz": "464cba330770bd1237a8629de134cd1332f35b762366831f86f81ae30a4e0c63",
+    "post_adam_tuned/tuned/seed1.json": "fd3a3d9d1424fc54a803d05027d6d5ef1bb062078831eabbded24667545c532d",
+    "post_adam_tuned/tuned/seed2.npz": "f4dc9621f49914fc496b7f4b35ae712b7a8f32de30f7767943053f2b49d4cf3e",
+    "post_adam_tuned/tuned/seed2.json": "cdba18f3f771a7ad1e2288a799bad3b853c37507b6b9180e02dffdf42c112e39",
+    "post_adam_tuned/tuned/seed3.npz": "f0267a54e9f92f518a76ccd0c47c74b4398ee105411eee150dcba5d2699e1e5f",
+    "post_adam_tuned/tuned/seed3.json": "b71a57e43b2d8e1165967da36f79522eca6322a293b043d806568e99f78b4730",
+    "post_adam_tuned/tuned/seed4.npz": "bd977d17eb11ac37f906faf5a527448c82a7bed8619e8e1c4fa965872e481822",
+    "post_adam_tuned/tuned/seed4.json": "dd30ceb129f4d1afe793e8b4f47b5bd400d435498960aef754657fa8e5592956",
+    "post_adam_tuned/tuned/seed5.npz": "8542fd4e8da742545e2a2523ed107990561f44e10a21aee2799a0de7a1ebe3cf",
+    "post_adam_tuned/tuned/seed5.json": "70895442dc012c0ec0870ce8bacf447291e8c09b23f701225c01b984347c5211",
+    "post_adam_tuned/tuned/seed6.npz": "7d91628b9fdc5412de3292150a0539260bcc391901fd5d5d8d9c7e0a8cff0de0",
+    "post_adam_tuned/tuned/seed6.json": "d75f7ee4da3c04f858884f7a249e4cf37aa5b80d365479c554ae2b29ef01ef2a",
+    "post_adam_tuned/tuned/seed7.npz": "f14a81072ad0bdbaed3b1ce92610e612325c556d64d8f621d443f528b0031e44",
+    "post_adam_tuned/tuned/seed7.json": "00da20645613c5f5e43551e5e4bcb4366ae07bcde4effb932caee82e46f9d3a9",
+    "post_adam_tuned/tuned/seed8.npz": "eced2492c65e0b70f4733c1bdaaa57879452e153e5fe6e628a3662e7e322b551",
+    "post_adam_tuned/tuned/seed8.json": "6dabea648390fd958ceeb59b89878e60060ab551def2db080251b6a04ce205a1",
+    "post_adam_tuned/tuned/seed9.npz": "b3ba828c59758db5ad877631f668760f2813d9ed8b21b5a9aa0c01ec69f23dfb",
+    "post_adam_tuned/tuned/seed9.json": "813a5c1382bed329c28acb8d3d482bc335cf071b0ec6b1c79bf6deb90ff7b940"
+  }
+}

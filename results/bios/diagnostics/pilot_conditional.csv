@@ -1,0 +1,2 @@
+study,mode,trials,best_val_score,reference_unconditional_score,decision,best_params
+Fair-DER++_v6-bios-bert_cond,conditional,20,0.6124,0.6152,"do not proceed (pre-registered rule: proceed only on improvement)","alpha=1.7347; beta=1.4954; eps_alpha=0.4863; eps_beta=0.5808; bert_lr=4.578e-05"

@@ -1,0 +1,28 @@
+\begin{abstract}
+Service-level agreements (SLAs) in the context of continual learning are often used
+to ensure aggregate accuracy is maintained as the model is retrained. 
+Specifically, performance decreases on past tasks or data are bounded by a set 
+tolerance. Less frequently, a similar SLA is applied to bound decreases in
+fairness. However, we show that the accuracy and fairness SLAs can disagree
+in two directions. We construct a synthetic adverse data sequence with a demographic 
+shortcut and feature swap and run 8 continual learning methods alongside a joint 
+retraining oracle. While the accuracy monitor remains silent across all 
+$\MonSeeds$ seeds for several methods, a disparity monitor fires on every seed for
+those same methods. Since aggregated accuracy metrics proportionally weight each 
+demographic group, a group making up $\MonMinorityShare$\% of the data can lose 
+$\MonMinorityAdmit$ points inside a $\MonAccTol$-point tolerance if the majority
+maintains accuracy. Then, we find on a 25-profession class-incremental sequence,
+the failure mode runs the opposite direction: accuracy fails while the model reports
+as fair. Specifically, \CollapseNCollapsedW{} of the nine tested methods collapse onto 
+the newest professions, leading to the smallest reported disparity gaps. A classifier 
+whose accuracy fully collapses leaves almost no room for disparities to emerge. Since 
+accuracy monitoring cannot be trusted alone, we experiment with enforcing fairness in training instead.
+We develop two gradient-projection constraints that add a disparity condition to each update.
+On the synthetic sequence, the constraints reduce the accuracy-parity gap 
+$\SpFairgemFold$- and $\SpFairderppFold$-fold at the cost of one additional backward pass 
+per step. However, on the biographies dataset neither improves on 
+ordinary replay, since the loss gap tracks equalized odds more loosely. Training for 
+fairness is not a substitute for measuring it. Disparity must be 
+intentionally measured, since accuracy is an insufficient proxy, and small gaps 
+trusted only once models meet a minimum accuracy floor.
+\end{abstract}

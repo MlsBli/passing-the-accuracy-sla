@@ -1,0 +1,78 @@
+\section{Introduction}
+
+Many enterprise decisions that carry compliance obligations, such as screening,
+routing and eligibility, are made by classifiers that are retrained as new data
+arrives \citep{hurlin2024fairness, fabris2025fairness}. The service-level
+agreements (SLAs) that control how such systems are updated often rely on a single 
+metric: aggregate accuracy. That is, after each update, performance on all previous and current tasks 
+must stay within some set tolerance. This framework implicitly assumes that all other 
+important metrics, such as fairness, are also preserved since they are correlated with accuracy.
+
+In this paper, we explore two settings in which the above assumption fails. 
+First, we show that in certain continual learning scenarios, spurious correlations
+between features and labels can cause a minority group's accuracy to drop significantly
+while aggregate accuracy remains stable. Second, we demonstrate that a model whose 
+predictions have collapsed to a small subset of classes can appear fair despite accuracy falling significantly.
+In this case, repairing the model to restore accuracy can expose underlying disparities that degrade fairness.
+Therefore, relying solely on aggregate accuracy as a measure of model performance can lead to misleading conclusions about fairness.
+
+A natural response is to constrain model updates to improve accuracy only when fairness is also maintained.
+Then, improved accuracy is once again sufficient to justify the update. We design and test two such
+gradient-projection constraints, FAIR-GEM and Fair-DER++, which add a
+group-disparity condition to each update of an existing continual learning model. We find that while both perform well 
+on a synthetic benchmark, their benefits on more complex real-world datasets are unreliable. Thus,
+we conclude that fairness must be measured directly and cannot be inferred from accuracy alone. 
+Figure~\ref{fig:grid} sorts the methods by which monitor fires.
+
+\begin{figure}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\linewidth}|p{0.385\linewidth}|p{0.385\linewidth}@{}}
+ & \textbf{Disparity monitor silent} & \textbf{Disparity monitor fires} \\
+\hline
+\textbf{Accuracy monitor silent}
+ & Fair-DER++ and FSW on Spurious Shift. Accuracy is retained and the gap stays
+   small.
+ & \cellcolor{black!7}\textbf{Failure 1 (Sec.~\ref{sec:sla}).} DER++ and joint
+   retraining on Spurious Shift. Accuracy is retained while the minority
+   group's accuracy on old tasks falls. \\
+\hline
+\textbf{Accuracy monitor fires}
+ & \cellcolor{black!7}\textbf{Failure 2 (Sec.~\ref{sec:collapse}).} A small gap
+   that needs an accuracy check. Collapsed heads on Bias in Bios and GroupDRO on
+   Spurious Shift have small gaps because they barely work; FAIR-GEM on Spurious
+   Shift has a small gap that is genuine.
+ & A-GEM and fine-tuning on Spurious Shift. Both monitors report the problem. \\
+\end{tabular}
+\caption{\textbf{The methods sorted by which monitor fires.} The shaded cells
+are the two ways a single monitor misleads. In the upper right, the accuracy
+monitor misses a fairness failure. In the lower left, the gap alone cannot tell
+a fair model from a broken one. Spurious Shift placements come from the monitor
+simulation of Section~\ref{sec:sla}; FaIRL falls in the bottom row, split
+between the two cells across seeds. The Bias in Bios placement uses
+deployed-head balanced accuracy (Sec.~\ref{sec:collapse}).}
+\label{fig:grid}
+\end{figure}
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=2pt]
+  \item On a synthetic benchmark, a simulated accuracy retention monitor stays silent for well-performing continual-learning models
+   on all $\MonSeeds$ seeds, while a disparity monitor on the same
+  predictions fires on all $\MonSeeds$. We decompose the balanced accuracy metric to show how this is possible theoretically, and 
+  give empirical support of it occurring in practice (Secs.~\ref{sec:monitors} and~\ref{sec:sla}).
+  \item On Bias in Bios, the \CollapseNCollapsedW{} methods whose heads collapse
+  report the smallest equalized-odds gaps of all. We show that refitting their heads
+  multiplies the gaps by $\BiTtbCollapsedEOFoldMin$--$\BiTtbCollapsedEOFoldMax$,
+  restoring accuracy but reversing any fairness gains (Sec.~\ref{sec:collapse}).
+  \item Two projection constraints reduce their backbones' accuracy-parity gap
+  by factors of $\SpFairgemFold$ and $\SpFairderppFold$ on Spurious Shift, at
+  $\RtSpFairderppn$--$\RtSpFairgemn\times$ their training cost. Yet, we show that on Bias in Bios,
+  every fairness-aware method either collapses or has a deployed-head
+  equalized-odds gap no smaller than ordinary replay's
+  (Sec.~\ref{sec:constraint}).
+\end{itemize}
+The main recommendations follow (Sec.~\ref{sec:ops}): measure
+disparity directly, on an evaluation sample that records the group, and trust a
+small gap only when the model still meets its accuracy floor.

@@ -1,0 +1,37 @@
+\section{Recommendations and Limitations}
+\label{sec:ops}
+
+Three practices follow for a team running a continually updated classifier
+under an accuracy SLA.
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item \textbf{Measure disparity directly.} Log per-group performance on past
+  work alongside aggregate retention (Section~\ref{sec:sla}). As we have shown,
+  attempting to infer fairness from accuracy metrics alone is not robust in practice.
+  \item \textbf{Trust a small gap only when the model still meets its accuracy
+  floor.} When it does not, repair utility first with the understanding that doing so could cause the gap to rise
+  (Section~\ref{sec:collapse}).
+  \item \textbf{Check the surrogate before relying on a training-time
+  constraint.} The loss gap our constraints optimize tracked the reported
+  metric closely on one benchmark and weakly on the other
+  (Section~\ref{sec:surrogate}).
+\end{enumerate}
+
+\paragraph{Limitations.}
+We evaluate classifiers on two benchmarks with one binary group attribute
+each, one of them real, not a deployed enterprise system or an agentic setting. Spurious Shift is constructed to produce this
+drift. It shows that the accuracy monitor can miss it, not how often it occurs
+in practice. Replay memory grows with the number of tasks, unlike a fixed deployment budget.
+On Bias in Bios the group is gender as recorded in the dataset. Inputs are
+truncated to 32 tokens, which cuts most biographies short, and professions
+arrive in one fixed order.
+A 128-token rerun leaves the collapse and the Fair-DER++ result in place
+(Appendix~\ref{app:bios_controls}). The
+thresholds are conventions we chose and swept, not standards. FSW is adapted to
+our protocol rather than reproduced, and costs are wall-clock on our hardware.
+Appendices~\ref{app:replication} and~\ref{app:limitations}
+give a replication and further limitations.
+
+\paragraph{Conclusion.}
+An accuracy SLA and a fairness SLA are neither substitutes nor independent:
+retained accuracy can hide a falling group, and a small gap can hide a broken model.

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="610" viewBox="0 0 520 610">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a4a4a"/>
+    </marker>
+    <style>
+      .title { font: 700 20px 'Times New Roman', serif; fill: #181818; }
+      .label { font: 14px 'Times New Roman', serif; fill: #181818; }
+      .small { font: 12px 'Times New Roman', serif; fill: #303030; }
+      .math { font: italic 13px 'Times New Roman', serif; fill: #181818; }
+      .line { fill: none; stroke: #4a4a4a; stroke-width: 1.5; marker-end: url(#arrow); }
+      .box { stroke: #4a4a4a; stroke-width: 1.4; rx: 7; }
+    </style>
+  </defs>
+  <rect x="8" y="8" width="504" height="594" rx="12" fill="#f7f7f7" stroke="#4a4a4a" stroke-width="1.8"/>
+  <text x="28" y="40" class="title">FAIR-GEM</text>
+
+  <text x="150" y="72" text-anchor="middle" class="label">Current batch</text>
+  <text x="150" y="91" text-anchor="middle" class="math">(x, y, g)</text>
+  <text x="397" y="72" text-anchor="middle" class="label">Episodic memory <tspan font-style="italic">M</tspan></text>
+
+  <path d="M150 100 V119 H89 V137" class="line"/>
+  <path d="M150 100 V119 H211 V137" class="line"/>
+  <path d="M397 82 V137" class="line"/>
+
+  <rect x="28" y="138" width="122" height="48" fill="#f1c3ad" class="box"/>
+  <text x="89" y="158" text-anchor="middle" class="label">Per-group CE</text>
+  <text x="89" y="176" text-anchor="middle" class="small">current batch only</text>
+  <rect x="164" y="138" width="94" height="48" fill="#c9dced" class="box"/>
+  <text x="211" y="167" text-anchor="middle" class="label">CE loss</text>
+  <rect x="335" y="138" width="124" height="48" fill="#dedede" class="box"/>
+  <text x="397" y="158" text-anchor="middle" class="label">Replay CE</text>
+  <text x="397" y="176" text-anchor="middle" class="small">BN state frozen</text>
+
+  <path d="M89 186 V210" class="line"/>
+  <path d="M211 186 V277" class="line"/>
+  <path d="M397 186 V277" class="line"/>
+  <rect x="25" y="211" width="128" height="48" fill="#fffaf0" class="box"/>
+  <text x="89" y="231" text-anchor="middle" class="math"><tspan>L</tspan><tspan baseline-shift="sub" font-size="9">worst</tspan><tspan baseline-shift="baseline" font-size="13"> &#x2212; L</tspan><tspan baseline-shift="sub" font-size="9">best</tspan></text>
+  <text x="89" y="249" text-anchor="middle" class="small">disparity surrogate</text>
+  <path d="M89 259 V277" class="line"/>
+
+  <rect x="36" y="278" width="106" height="42" fill="#f1c3ad" class="box"/>
+  <text x="89" y="303" text-anchor="middle" class="label">Backprop</text>
+  <rect x="158" y="278" width="106" height="42" fill="#c9dced" class="box"/>
+  <text x="211" y="303" text-anchor="middle" class="label">Backprop</text>
+  <rect x="344" y="278" width="106" height="42" fill="#dedede" class="box"/>
+  <text x="397" y="303" text-anchor="middle" class="label">Backprop</text>
+
+  <text x="95" y="345" text-anchor="start" class="math"><tspan>g</tspan><tspan baseline-shift="sub" font-size="9">safe</tspan></text>
+  <text x="217" y="345" text-anchor="start" class="math"><tspan>g</tspan><tspan baseline-shift="sub" font-size="9">task</tspan></text>
+  <text x="403" y="345" text-anchor="start" class="math"><tspan>g</tspan><tspan baseline-shift="sub" font-size="9">mem</tspan></text>
+  <path d="M89 320 V365 H198" class="line"/>
+  <path d="M211 320 V365" class="line"/>
+  <path d="M397 320 V365 H326" class="line"/>
+
+  <rect x="25" y="380" width="158" height="54" fill="#fffaf0" class="box"/>
+  <text x="104" y="401" text-anchor="middle" class="math"><tspan>&#x03B5;</tspan><tspan baseline-shift="sub" font-size="9">t</tspan><tspan baseline-shift="baseline" font-size="13"> = min(&#x03B1;,</tspan></text>
+  <text x="104" y="420" text-anchor="middle" class="math">&#x03B2; &#x00D7; disparity)</text>
+  <path d="M183 407 H198" class="line"/>
+
+  <rect x="198" y="357" width="270" height="98" fill="#afc5df" class="box"/>
+  <text x="333" y="385" text-anchor="middle" class="title">Cyclic Half-Space Projection</text>
+  <text x="333" y="407" text-anchor="middle" class="small">15 alternating feasibility passes</text>
+  <text x="333" y="429" text-anchor="middle" class="math"><tspan>g</tspan><tspan baseline-shift="sub" font-size="9">mem</tspan><tspan baseline-shift="super" font-size="9">T</tspan><tspan baseline-shift="baseline" font-size="13"> g &#x2265; 0</tspan></text>
+  <text x="333" y="448" text-anchor="middle" class="math"><tspan>&#x011D;</tspan><tspan baseline-shift="sub" font-size="9">safe</tspan><tspan baseline-shift="super" font-size="9">T</tspan><tspan baseline-shift="baseline" font-size="13"> g &#x2265; &#x03B5;</tspan><tspan baseline-shift="sub" font-size="9">t</tspan></text>
+
+  <path d="M333 455 V478" class="line"/>
+  <text x="350" y="475" class="math"><tspan>g</tspan><tspan baseline-shift="sub" font-size="9">proj</tspan></text>
+  <rect x="272" y="480" width="122" height="46" fill="#ffffff" class="box"/>
+  <text x="333" y="508" text-anchor="middle" class="label">Optimizer step</text>
+  <path d="M333 526 V548" class="line"/>
+  <rect x="272" y="550" width="122" height="38" fill="#fff7e8" stroke="#d99b20" stroke-width="1.6" rx="7"/>
+  <text x="333" y="574" text-anchor="middle" class="label">Update memory <tspan font-style="italic">M</tspan></text>
+  <text x="405" y="542" class="small">end of task</text>
+</svg>

@@ -1,0 +1,5 @@
+method,n_seeds,balacc_min,balacc_max,refit_balacc_min,refit_balacc_max,outcome,collapse_in
+finetune,3,0.183043,0.185926,0.779099,0.780760,still collapses,head
+agem,3,0.215887,0.243165,0.783137,0.786611,still collapses,head
+group_dro,3,0.184246,0.216164,0.773054,0.779625,still collapses,head
+fair_gem,3,0.215150,0.236229,0.798649,0.806779,still collapses,head

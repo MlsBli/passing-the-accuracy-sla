@@ -1,0 +1,106 @@
+{
+ "command": "python3 evaluation/csv_sources.py",
+ "files": {
+  "aggregates/results_ablations_summary.csv": {
+   "command": "python evaluation/spurious/aggregate.py --ablations --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/spurious/aggregate.py"
+  },
+  "aggregates/results_summary.csv": {
+   "command": "python evaluation/spurious/aggregate.py --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/spurious/aggregate.py"
+  },
+  "aggregates/results_test_summary.csv": {
+   "command": "python evaluation/spurious/aggregate.py --sync-test-view",
+   "maker": "evaluation/spurious/aggregate.py"
+  },
+  "aggregates/runtime_summary.csv": {
+   "command": "python evaluation/spurious/aggregate.py --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/spurious/aggregate.py"
+  },
+  "aggregates/tradeoff_curves_agg.csv": {
+   "command": "python evaluation/spurious/aggregate.py --tradeoff --seeds 0 1 2 3 4 5 6 7 8 9",
+   "maker": "evaluation/spurious/aggregate.py"
+  },
+  "aggregates/tuning_summary.csv": {
+   "command": "python scripts/spurious/tune.py --write-config",
+   "maker": "scripts/spurious/tune.py",
+   "note": "The same run writes the selection into clea/spurious/config.py."
+  },
+  "diagnostics/environment_sensitivity.csv": {
+   "command": "python evaluation/emit_environment_sensitivity.py",
+   "maker": "evaluation/emit_environment_sensitivity.py"
+  },
+  "diagnostics/fsw_reference_summary.csv": {
+   "command": "python evaluation/fsw_reference.py",
+   "maker": "evaluation/fsw_reference.py"
+  },
+  "diagnostics/fsw_runtime_audit.csv": {
+   "command": "python evaluation/fsw_runtime_audit.py --benchmark spurious",
+   "maker": "evaluation/fsw_runtime_audit.py"
+  },
+  "diagnostics/norm_study.csv": {
+   "command": "python evaluation/norm_study.py --code-dir <a scratch clone's clea/spurious> --python <interp> --trials 20 --seeds 42",
+   "maker": "evaluation/norm_study.py",
+   "note": "It retrains, so run it only in a scratch clone."
+  },
+  "diagnostics/replication_summary.csv": {
+   "command": "",
+   "maker": null,
+   "note": "No script in this repository writes it; it entered with the release commit, dd3164a. It holds the cross-platform replication's shifts against the released numbers, which emit_numbers.py reads."
+  },
+  "diagnostics/runtime_reference_environment.csv": {
+   "command": "",
+   "maker": null,
+   "note": "No script in this repository writes it; it entered with the release commit, dd3164a. It is the runtime table aggregate.py wrote in the environment that produced the original campaign, kept as emit_environment_sensitivity.py's reference."
+  },
+  "diagnostics/sensitivity_summary.csv": {
+   "command": "python evaluation/emit_sensitivity_summary.py",
+   "maker": "evaluation/emit_sensitivity_summary.py"
+  },
+  "diagnostics/surrogate_alignment.csv": {
+   "command": "python evaluation/surrogate_alignment.py --code-dir clea/spurious",
+   "maker": "evaluation/surrogate_alignment.py"
+  },
+  "runs/seed0/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed1/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed2/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed3/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed4/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed5/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed6/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed7/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed8/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  },
+  "runs/seed9/tradeoff_curves.csv": {
+   "command": "python scripts/spurious/sweep_tradeoff.py --seed <N>",
+   "maker": "scripts/spurious/sweep_tradeoff.py"
+  }
+ },
+ "generated_by": "evaluation/csv_sources.py"
+}

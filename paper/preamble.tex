@@ -1,0 +1,38 @@
+% Shared preamble. Venue main.tex sets \documentclass, the neurips option and
+% \workshoptitle before \input-ing this file, and \graphicspath after it:
+% graphicx is loaded here, so \graphicspath is undefined until this point.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Typewriter text in Latin Modern, which every TeX distribution ships as Type 1.
+% The default T1 typewriter font (EC cmtt) is bitmap-only without cm-super, and
+% pdfLaTeX then embeds it as Type 3, which NeurIPS does not accept.
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{url}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{doi: \begingroup\urlstyle{rm}\nolinkurl{#1}\endgroup}}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+% Additional packages required by the existing paper content.
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+% The vector architecture diagrams are PDF 1.7; match the output version to
+% avoid lossy conversion or compiler-version warnings.
+\ifdefined\pdfminorversion
+  \pdfminorversion=7
+\else
+  \special{pdf:minorversion 7}
+\fi
+
+\newtheorem{proposition}{Proposition}

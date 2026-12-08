@@ -1,0 +1,30 @@
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Final Bias in Bios results; mean~$\pm$~sd over \NSeedsBiosW{} seeds. ``Mem''
+refits a linear head on each replay method's own stratified memory and on a
+nominal-budget sample for memoryless methods, so the two kinds of score are not
+comparable; it is a recovery diagnostic, not an encoder ranking (Appendix~\ref{app:bios}). Deployed-head EO is reported
+only for models with BalAcc$_{\rm head}>0.5$ (---). Bold: best continual
+learner per column.}
+
+\label{tab:bios}
+\begin{tabular}{lcccc}
+\toprule
+Method & BalAcc$_{\mathrm{mem}}\uparrow$ & BalAcc$_{\mathrm{head}}\uparrow$ & Worst-grp$_{\mathrm{mem}}\uparrow$ & $\Delta_{\mathrm{EO,head}}\downarrow$ \\
+\midrule
+Joint retrain $\dagger$ & \BiJointMemBalAcc & \BiJointHeadBalAcc & \BiJointMemWorst & \BiJointHeadEO \\
+\midrule
+Fine-tune  & \BiFinetuneMemBalAcc & \BiFinetuneHeadBalAcc & \BiFinetuneMemWorst & --- \\
+A-GEM      & \BiAgemMemBalAcc & \BiAgemHeadBalAcc & \BiAgemMemWorst & --- \\
+DER++      & \BiDerppMemBalAcc & \BiDerppHeadBalAcc & \BiDerppMemWorst & \textbf{\BiDerppHeadEO} \\
+GroupDRO   & \BiGroupdroMemBalAcc & \BiGroupdroHeadBalAcc & \BiGroupdroMemWorst & --- \\
+FaIRL-insp. & \BiFairlMemBalAcc & \BiFairlHeadBalAcc & \BiFairlMemWorst & --- \\
+FSW        & \BiFswMemBalAcc & \BiFswHeadBalAcc & \BiFswMemWorst & \BiFswHeadEO \\
+\midrule
+FAIR-GEM $\star$   & \textbf{\BiFairgemMemBalAcc} & \BiFairgemHeadBalAcc & \textbf{\BiFairgemMemWorst} & --- \\
+Fair-DER++ $\star$ & \BiFairderppMemBalAcc & \textbf{\BiFairderppHeadBalAcc} & \BiFairderppMemWorst & \BiFairderppHeadEO \\
+\bottomrule
+\end{tabular}
+\end{table}

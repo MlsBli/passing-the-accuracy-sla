@@ -1,0 +1,126 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+.env.*
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Checkpoints / tuning databases. An unseeded run and tune.py write them to the
+# suite's results directory, results/<suite>/ (clea/paths.py).
+results/*/checkpoint*.pt
+results/*/baseline_checkpoint*.pt
+results/*/tune.db
+*.log
+
+# Single-seed run outputs. The tracked artifact is the cross-seed aggregate
+# (results_agg.npz / results_summary.csv), not a top-level single-seed file.
+# Keeping both invites reading a stale one-seed number into a table that is
+# supposed to report five.
+results/*/results.npz
+results/*/results_test.npz
+results/*/results_groups.npy
+results/*/results_test_groups.npy
+results/*/results_ablations.npz
+results/*/diagnostics/decomposition.csv
+
+# Per-seed run directories. Checkpoints are the bulky part and stay out, but the
+# compact per-seed result arrays under runs/seed<N>/ ARE tracked: the strict
+# result audit and tests/provenance_smoke.py rederive every released mean and
+# standard deviation from them. A blanket `runs/` ignore contradicted
+# that -- the arrays were already committed so git kept them, but a newly
+# produced seed would have been invisible to `git status` and quietly left out
+# of the provenance chain.
+results/*/runs/**/*.pt
+results/*/runs/**/*.log
+
+# The frozen-encoder control arm is released as aggregates only -- the
+# results_*_agg.npz and results_*_summary.csv files under results/bios_frozen/. Its
+# per-seed directories are local by-products of scripts/campaign.sh's final stage
+# and no audit or test reads them, so they stay out deliberately rather than by
+# accident of a broad pattern.
+results/bios_frozen/**/runs/
+
+# Final result matrices ARE tracked on purpose — they are small (~15 KB each,
+# one T x T matrix per method) and they are the only way a reader reproduces
+# the paper's tables without a full rerun. Do not add a blanket results* ignore
+# here; it would silently drop the reproduction path.
+
+# Cached datasets and model-derived arrays
+**/data/
+results/*/*_cache/
+results/*/*.pkl
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local anonymity tripwire list for scripts/build_pdfs.py. Never commit it: a
+# hardcoded list of author names deanonymizes the repository it protects.
+.identity-strings
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local paper builds and visual QA renders. scripts/build_venues.py builds in
+# paper/ itself, so these patterns have to reach into it.
+/tmp/
+paper/**/*.aux
+paper/**/*.bbl
+paper/**/*.blg
+paper/**/*.fdb_latexmk
+paper/**/*.fls
+paper/**/*.log
+paper/**/*.out
+paper/**/*.synctex.gz
+paper/main.pdf
+
+# The compiled manuscripts ARE tracked, but under paper/pdf/ and named per venue
+# rather than as build scratch. scripts/build_pdfs.py writes them together with a
+# manifest fingerprinting every source that went into each one, and its --check
+# mode fails when a PDF falls behind its sources. Builds are pinned
+# to a fixed SOURCE_DATE_EPOCH so recompiling unchanged sources is byte-identical
+# and produces no diff. Do not add paper/pdf/ here.
+!paper/pdf/
+!paper/pdf/*.pdf
+!paper/pdf/manifest.json
+
+# Generated Overleaf packages (scripts/make_overleaf.py). Each one is a copy of
+# what one venue compiles, so committing them would put numbers.tex in six
+# places and let a stale copy reach a reader without emit_numbers.py --check
+# ever seeing it. Regenerate instead of tracking.
+paper/overleaf/
+
+# OneDrive conflict copies. This tree syncs through OneDrive, which resolves a
+# concurrent write by duplicating the file with a " 2" suffix -- 70 of them had
+# accumulated, including copies of per-seed result arrays that provenance checks
+# rederive released numbers from. A duplicate is never the file to read: keep the
+# original, and never let one be committed as if it were a distinct result.
+* 2.*
+* 3.*
+* 4.*
+
+# The three patterns above need a dot after the suffix, so they only catch a
+# conflict copy that kept an extension. OneDrive duplicates directories and
+# extensionless files too, and those come back as "sec 3" or "Makefile 2",
+# which match none of the above. The ones on disk today are invisible only
+# because they all landed under paper/overleaf/, ignored wholesale just above;
+# the same duplicate beside a tracked result would show up as untracked and
+# could be committed as a second copy of it. No tracked path ends in a space
+# and a digit, so these cannot shadow real work.
+* 2
+* 3
+* 4
+
+# Author-side artifacts, kept on disk and out of git: a zip is a point-in-time
+# copy that no --check can keep honest, so it goes stale silently and hands
+# whoever opens it outdated sources, and a handoff note is working correspondence.
+/*.zip
+TTCL_HANDOFF.md

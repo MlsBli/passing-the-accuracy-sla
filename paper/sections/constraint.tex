@@ -1,0 +1,120 @@
+\section{Training Constraint as a Substitute for Monitoring}
+\label{sec:constraint}
+
+We evaluate a potentially cleaner path to preventing disparity during training: adding
+a disparity constraint that prevents updates from widening the group-loss gap.
+
+\label{sec:safety_grad}
+For each group $g$ in the current batch, let $\mathcal{L}_g$ be its mean
+cross-entropy loss, and let $\Lworst=\max_g\mathcal{L}_g$ and
+$\Lbest=\min_g\mathcal{L}_g$. The direction in which disparity grows is
+\begin{equation}
+  \gsafe=\nabla_\theta\bigl[\Lworst(\theta)-\Lbest(\theta)\bigr],
+  \label{eq:gsafe}
+\end{equation}
+computed in one extra forward and backward pass. A direction along which every group's loss
+changes at the same rate cancels in this difference, so $\gsafe$ picks out the
+directions on which the groups disagree, without any explicit annotation of which
+features are spurious (Appendix~\ref{app:cancellation}). We require each update
+to move against $\gsafe$ by a margin that grows with the current gap,
+\begin{equation}
+  \varepsilon_t=\min\bigl(\alpha,\;\beta\,(\Lworst-\Lbest)\bigr),
+  \label{eq:eps}
+\end{equation}
+so that the constraint is weakest when the groups are close and binding when they
+are not. With $\ghsafe=\gsafe/\|\gsafe\|_2$, \textbf{Fair-DER++} takes the
+DER++ gradient and projects it once onto the half-space
+$\{\mathbf{g}:\ghsafe^\top\mathbf{g}\ge\varepsilon_t\}$:
+\begin{equation}
+  \tilde{g}=\gderpp+\max\bigl(\varepsilon_t-\ghsafe^\top\gderpp,\;0\bigr)\,\ghsafe.
+  \label{eq:fairderpp}
+\end{equation}
+\textbf{FAIR-GEM} applies the same rank-one projection to the current-task
+gradient, alternating it with A-GEM's memory constraint
+$\{\mathbf{g}:\gmem^\top\mathbf{g}\ge0\}$ for a fixed number of cycles
+(Appendix~\ref{app:cyclic_projection}, Algorithm~\ref{alg:fairgem}). Both
+methods compute $\gsafe$ on the current batch only. In both, the added cost is
+one forward and backward pass and a few vector operations per step, whatever the dataset
+size.
+
+\label{sec:theory_scope}
+This projection carries a local guarantee. Equation~\ref{eq:fairderpp} gives the
+gradient nearest to $\gderpp$ that satisfies the constraint, and to first order a
+step of size $\eta$ along $-\tilde{g}$ reduces the loss gap by at least
+$\eta\|\gsafe\|_2\varepsilon_t$. FAIR-GEM's loop ends on the disparity
+projection, so the same bound holds for it, although its result need not be the
+nearest point or satisfy the memory constraint exactly. The bound has three
+limits: it is local, it concerns the surrogate rather than a reported metric, and
+it covers the gradient rather than the AdamW step, which keeps the half-space on
+only $\RealizedLoPct$--$\RealizedHiPct$\% of sampled Spurious Shift steps. Under
+plain SGD, where the step itself obeys the bound, FAIR-GEM's gap stays low while
+Fair-DER++'s changes little (Appendix~\ref{app:sgd}).
+
+\subsection*{Spurious Shift}
+
+\input{sections/tab-spurious}
+
+We find that both constraints reduce the fairness gap sharply. FAIR-GEM reduces A-GEM's accuracy-parity
+gap from $\SpAgemAPn$ to $\SpFairgemAPn$, and Fair-DER++ reduces DER++'s from
+$\SpDerppAPn$ to $\SpFairderppAPn$ (Table~\ref{tab:spurious}), both at the
+smallest p-value \NSeedsSpuriousW{} seeds allow after Holm correction
+($p=\PermFairderppAccParityHolm$; Appendix~\ref{app:multiplicity}). The
+equalized-odds gap falls by a similar factor. Both end below joint retraining's
+gap of $\SpJointAPn$, so the constraint removes disparity that even a model
+trained on all the data at once still carries.
+
+The reductions cost different amounts of accuracy. Fair-DER++ gives up some final
+accuracy ($\SpFairderppBalAccn$ against $\SpDerppBalAccn$) but retains the most of
+any continual learner (BWT $\SpFairderppAccBWTn$), and that retention comes from
+its replay coefficients: with them held fixed, the projection alone cuts the gap
+$\RvProjFoldDerpp$--$\RvProjFoldFair\times$. FAIR-GEM improves on A-GEM's
+accuracy as well, though both forget heavily at the task-3 swap. Neither
+constraint dominates the alternatives. A loss penalty on the same gap, tuned with
+its replay coefficients, has the lower gap on $\RvJointVsFairDerppAPLower$ of
+$\NSeedsSpurious$ seeds and the lower accuracy on $\RvJointVsFairDerppBalAccLower$
+(Appendix~\ref{app:loss_penalty}). FSW reaches a smaller gap still,
+$\SpFswAPn$, at an accuracy between our two methods', but no sweep of the
+fairness controls brings the three into a shared accuracy band, so we do not rank
+them (Appendix~\ref{app:tradeoff}).\label{sec:cost} Our constraints cost
+$\RtSpFairderppn$--$\RtSpFairgemn\times$ their backbones' training time here and
+$\RtBiFairderppn$--$\RtBiFairgemn\times$ on Bias in Bios
+(Appendix~\ref{app:runtime}).
+
+\subsection*{Bias in Bios}
+\label{sec:bios}
+
+\input{sections/tab-bios}
+
+On the more copmlex Bias in Bios dataset, no fairness-aware method improves on DER++. Among the working models,
+Fair-DER++, FSW and DER++ reach almost the same deployed-head accuracy
+($\BiFswHeadBalAccn$--$\BiFairderppHeadBalAccn$), and neither fairness-aware
+method has a smaller equalized-odds gap than DER++'s $\BiDerppHeadEOn$
+(Table~\ref{tab:bios}). Fair-DER++'s gap is larger on
+$\PermBiosFairderppEONWorse$ of $\NSeedsBios$ seeds (exact paired permutation
+$p=\PermBiosFairderppEOP$; Holm-corrected over $\PermNTestsBios$ tests,
+$p=\PermBiosFairderppEOHolm$), a consistent tendency rather than an established
+difference, and it stays above DER++'s at 128 tokens, where the FSW comparison is
+inconclusive (Appendix~\ref{app:bios_controls}). The other three fairness-aware
+methods fall below the accuracy floor.
+
+\label{sec:surrogate}
+Two differences between the benchmarks may explain why the constraint helps on
+one and not the other. The first is the source of the disparity. On Spurious
+Shift it comes from one input feature, the direction $\gsafe$ points along. On
+Bias in Bios gender is correlated with profession, so disparity is tied to which
+professions the model predicts, the channel that makes collapsed heads look fair.
+Joint retraining shows how little of it the sequence adds: on a logistic head fit
+for every method on the same held-out data, its accuracy-parity gap is
+$\BiJointShrAPn$, against $\BiFairgemShrAPn$--$\BiFairderppShrAPn$ for DER++ and
+our two methods (Table~\ref{tab:shared_readouts}). We have not tested this
+explanation directly. The second difference, which we can measure, is that the
+surrogate tracks the metric less closely. Within a method, the loss gap and the
+equalized-odds gap have a Spearman correlation of $\RhoSpUncondEotrueWithin$
+($n=\RhoSpUncondEotrueWithinN$) on Spurious Shift, but $\RhoBiAllUncondEoWithin$
+over all Bias in Bios models and $\RhoBiNdUncondEoWithin$ among working ones,
+rising to $\RhoBiNdCondEoWithin$ when the gap is computed within each profession.
+Better alignment alone does not rescue the constraint: a label-conditioned version
+did not improve validation performance in a pilot decided on in advance
+(Appendix~\ref{app:conditional_pilot}). Neither surrogate tracks demographic
+parity on either benchmark, and so we make no claim about it
+(Appendix~\ref{app:surrogate_figures}).
